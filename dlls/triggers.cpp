@@ -2427,3 +2427,25 @@ void CTriggerCamera::Move()
 	float fraction = 2 * gpGlobals->frametime;
 	pev->velocity = ((pev->movedir * pev->speed) * fraction) + (pev->velocity * (1-fraction));
 }
+
+
+//=========================================================
+// Sweet Half-Life: trigger_playerally turns the allied
+// grunts on and off (gpGlobals->allied, which the global
+// state saves). Class name ours.
+//=========================================================
+class CTriggerPlayerAlly : public CBaseDelay
+{
+public:
+	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
+	virtual int	ObjectCaps( void ) { return CBaseEntity :: ObjectCaps() & ~FCAP_ACROSS_TRANSITION; }
+};
+LINK_ENTITY_TO_CLASS( trigger_playerally, CTriggerPlayerAlly );
+
+void CTriggerPlayerAlly::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+{
+	if ( gpGlobals->allied )
+		gpGlobals->allied = FALSE;
+	else
+		gpGlobals->allied = TRUE;
+}
