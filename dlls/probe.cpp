@@ -522,8 +522,8 @@ Schedule_t	slProbeMeleeAttack1[] =
 	{
 		tlProbeMeleeAttack1,
 		ARRAYSIZE ( tlProbeMeleeAttack1 ),
-		bits_COND_HEAVY_DAMAGE |
-		bits_COND_LIGHT_DAMAGE,
+		bits_COND_ENEMY_OCCLUDED |
+		bits_COND_HEAVY_DAMAGE,
 		0,
 		"Probe Melee Attack1"
 	},
