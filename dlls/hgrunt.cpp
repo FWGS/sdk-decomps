@@ -872,9 +872,7 @@ void CHGrunt :: ShootM16 ( void )
 
 	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
 	EjectBrass ( vecShootOrigin - vecShootDir * 24, vecShellVelocity, pev->angles.y, m_iBrassShell, TE_BOUNCE_SHELL); 
-	// 10: one of Sweet Half-Life's new bullet types (the Bullet enum in
-	// weapons.h), the M16's
-	FireBullets(1, vecShootOrigin, vecShootDir, VECTOR_CONE_8DEGREES, 2048, 10 ); // shoot +-4 degrees
+	FireBullets(1, vecShootOrigin, vecShootDir, VECTOR_CONE_8DEGREES, 2048, BULLET_MONSTER_M16 ); // shoot +-4 degrees
 
 	pev->effects |= EF_MUZZLEFLASH;
 	

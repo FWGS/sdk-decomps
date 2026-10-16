@@ -451,9 +451,7 @@ void CHAssault :: Shoot ( void )
 	SetBlending( 0, angDir.x );
 	pev->effects |= EF_MUZZLEFLASH;
 
-	// 12: one of Sweet Half-Life's new bullet types (the Bullet enum in
-	// weapons.h), the minigun's round
-	FireBullets( 1, vecShootOrigin, vecShootDir, VECTOR_CONE_1DEGREES, 1024, 12, 3 );
+	FireBullets( 1, vecShootOrigin, vecShootDir, VECTOR_CONE_1DEGREES, 1024, BULLET_MONSTER_VULCAN, 3 );
 
 	switch ( RANDOM_LONG( 0, 8 ) )
 	{
