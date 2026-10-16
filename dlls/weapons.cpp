@@ -334,6 +334,16 @@ void W_Precache(void)
 	UTIL_PrecacheOther( "ammo_9mmAR" );
 	UTIL_PrecacheOther( "ammo_ARgrenades" );
 
+	// plasma gun
+	UTIL_PrecacheOtherWeapon( "weapon_plasma" );
+	UTIL_PrecacheOther( "ammo_plasma_cell" );
+
+	// m16
+	UTIL_PrecacheOtherWeapon( "weapon_m16" );
+
+	// vulcan
+	UTIL_PrecacheOtherWeapon( "weapon_vulcan" );
+
 #if !defined( OEM_BUILD ) && !defined( HLDEMO_BUILD )
 	// python
 	UTIL_PrecacheOtherWeapon( "weapon_357" );
