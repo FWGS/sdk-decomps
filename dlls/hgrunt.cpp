@@ -96,7 +96,7 @@ extern DLL_GLOBAL int		g_iSkillLevel;
 //=========================================================
 enum
 {
-	SCHED_GRUNT_SUPPRESS = LAST_COMMON_SCHEDULE + 1,
+	SCHED_GRUNT_SUPPRESS = LAST_TALKMONSTER_SCHEDULE + 1,	// Sweet Half-Life: after the follower schedules
 	SCHED_GRUNT_ESTABLISH_LINE_OF_FIRE,// move to a location to set up an attack against the enemy. (usually when a friendly is in the way).
 	SCHED_GRUNT_COVER_AND_RELOAD,
 	SCHED_GRUNT_SWEEP,
@@ -114,15 +114,17 @@ enum
 //=========================================================
 enum 
 {
-	TASK_GRUNT_FACE_TOSS_DIR = LAST_COMMON_TASK + 1,
+	TASK_GRUNT_FACE_TOSS_DIR = LAST_TALKMONSTER_TASK + 1,	// Sweet Half-Life: after the follower tasks
 	TASK_GRUNT_SPEAK_SENTENCE,
 	TASK_GRUNT_CHECK_FIRE,
+	TASK_GRUNT_CANT_FOLLOW,		// Sweet Half-Life (name ours)
 };
 
 //=========================================================
 // monster-specific conditions
 //=========================================================
 #define bits_COND_GRUNT_NOFIRE	( bits_COND_SPECIAL1 )
+#define bits_COND_GRUNT_PUSH	( bits_COND_SPECIAL2 )	// Sweet Half-Life: the player pushes an allied grunt (name ours)
 
 class CHGrunt : public CSquadMonster
 {
@@ -190,6 +192,15 @@ public:
 	int		m_iSentence;
 
 	static const char *pGruntSentences[];
+
+	// Sweet Half-Life: allied grunts follow the player, after CTalkMonster
+	virtual int	ObjectCaps( void ) { return CSquadMonster :: ObjectCaps() | FCAP_IMPULSE_USE; }
+	void StopFollowing( BOOL clearSchedule );
+	void StartFollowing( CBaseEntity *pLeader );
+	BOOL CanFollow( void );
+	BOOL IsFollowing( void ) { return m_hTargetEnt != NULL && m_hTargetEnt->IsPlayer(); }
+	void EXPORT AllyUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
+	void EXPORT AllyTouch( CBaseEntity *pOther );
 };
 
 LINK_ENTITY_TO_CLASS( monster_human_grunt, CHGrunt );
@@ -912,6 +923,8 @@ void CHGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 				DropItem( "ammo_ARgrenades", BodyTarget( pev->origin ), vecGunAngles );
 			}
 
+			// an unarmed grunt doesn't follow anyone
+			SetUse( NULL );
 			}
 			break;
 
@@ -1105,6 +1118,9 @@ void CHGrunt :: Spawn()
 	CTalkMonster::g_talkWaitTime = 0;
 
 	MonsterInit();
+
+	SetUse( AllyUse );
+	SetTouch( AllyTouch );
 }
 
 //=========================================================
@@ -1191,6 +1207,41 @@ void CHGrunt :: StartTask ( Task_t *pTask )
 		}
 		break;
 
+	case TASK_GRUNT_CANT_FOLLOW:
+		StopFollowing( TRUE );
+		TaskComplete();
+		break;
+
+	case TASK_WALK_PATH_FOR_UNITS:
+		SetActivity( ACT_WALK );
+		break;
+
+	case TASK_MOVE_AWAY_PATH:
+		{
+			Vector dir = pev->angles;
+			dir.y = pev->ideal_yaw + 180;
+			Vector move;
+
+			UTIL_MakeVectorsPrivate( dir, move, NULL, NULL );
+			dir = pev->origin + move * pTask->flData;
+			if ( MoveToLocation( ACT_WALK, 2, dir ) )
+			{
+				TaskComplete();
+			}
+			else if ( FindCover( pev->origin, pev->view_ofs, 0, CoverRadius() ) )
+			{
+				// then try for plain ole cover
+				m_flMoveWaitFinished = gpGlobals->time + 2;
+				TaskComplete();
+			}
+			else
+			{
+				// nowhere to go?
+				TaskFail();
+			}
+		}
+		break;
+
 	default: 
 		CSquadMonster :: StartTask( pTask );
 		break;
@@ -1216,6 +1267,40 @@ void CHGrunt :: RunTask ( Task_t *pTask )
 			}
 			break;
 		}
+	case TASK_FACE_PLAYER:
+		{
+			// Get edict for one player
+			edict_t *pPlayer = g_engfuncs.pfnPEntityOfEntIndex( 1 );
+
+			if ( pPlayer )
+			{
+				MakeIdealYaw ( pPlayer->v.origin );
+				ChangeYaw ( pev->yaw_speed );
+				if ( gpGlobals->time > m_flWaitFinished && FlYawDiff() < 10 )
+				{
+					TaskComplete();
+				}
+			}
+			else
+			{
+				TaskFail();
+			}
+		}
+		break;
+	case TASK_WALK_PATH_FOR_UNITS:
+		{
+			float distance;
+
+			distance = (m_vecLastPosition - pev->origin).Length2D();
+
+			// Walk path until far enough away
+			if ( distance > pTask->flData || MovementIsComplete() )
+			{
+				TaskComplete();
+				RouteClear();		// Stop moving
+			}
+		}
+		break;
 	default:
 		{
 			CSquadMonster :: RunTask( pTask );
@@ -1900,6 +1985,133 @@ Schedule_t	slGruntRepelLand[] =
 	},
 };
 
+//=========================================================
+// Sweet Half-Life: the follower schedules of CTalkMonster
+// and Barney
+//=========================================================
+Task_t	tlGruntFollow[] =
+{
+	{ TASK_MOVE_TO_TARGET_RANGE,(float)128		},	// Move within 128 of target ent (client)
+	{ TASK_SET_SCHEDULE,		(float)SCHED_TARGET_FACE },
+};
+
+Schedule_t	slGruntFollow[] =
+{
+	{
+		tlGruntFollow,
+		ARRAYSIZE ( tlGruntFollow ),
+		bits_COND_NEW_ENEMY		|
+		bits_COND_LIGHT_DAMAGE	|
+		bits_COND_HEAVY_DAMAGE	|
+		bits_COND_HEAR_SOUND |
+		bits_COND_PROVOKED,
+		bits_SOUND_DANGER,
+		"GruntFollow"
+	},
+};
+
+Task_t	tlGruntStopFollowing[] =
+{
+	{ TASK_GRUNT_CANT_FOLLOW,	(float)0 },
+};
+
+Schedule_t	slGruntStopFollowing[] =
+{
+	{
+		tlGruntStopFollowing,
+		ARRAYSIZE ( tlGruntStopFollowing ),
+		0,
+		0,
+		"GruntStopFollowing"
+	},
+};
+
+Task_t	tlGruntFaceTarget[] =
+{
+	{ TASK_SET_ACTIVITY,		(float)ACT_IDLE },
+	{ TASK_FACE_TARGET,			(float)0		},
+	{ TASK_SET_ACTIVITY,		(float)ACT_IDLE },
+	{ TASK_SET_SCHEDULE,		(float)SCHED_TARGET_CHASE },
+};
+
+Schedule_t	slGruntFaceTarget[] =
+{
+	{
+		tlGruntFaceTarget,
+		ARRAYSIZE ( tlGruntFaceTarget ),
+		bits_COND_GRUNT_PUSH	|
+		bits_COND_NEW_ENEMY		|
+		bits_COND_LIGHT_DAMAGE	|
+		bits_COND_HEAVY_DAMAGE	|
+		bits_COND_HEAR_SOUND |
+		bits_COND_PROVOKED,
+		bits_SOUND_DANGER,
+		"GruntFaceTarget"
+	},
+};
+
+Task_t	tlGruntMoveAway[] =
+{
+	{ TASK_SET_FAIL_SCHEDULE,		(float)SCHED_MOVE_AWAY_FAIL },
+	{ TASK_STORE_LASTPOSITION,		(float)0		},
+	{ TASK_MOVE_AWAY_PATH,			(float)100		},
+	{ TASK_WALK_PATH_FOR_UNITS,		(float)100		},
+	{ TASK_STOP_MOVING,				(float)0		},
+	{ TASK_FACE_PLAYER,				(float)0.5 },
+};
+
+Schedule_t	slGruntMoveAway[] =
+{
+	{
+		tlGruntMoveAway,
+		ARRAYSIZE ( tlGruntMoveAway ),
+		0,
+		0,
+		"GruntMoveAway"
+	},
+};
+
+
+Task_t	tlGruntMoveAwayFail[] =
+{
+	{ TASK_STOP_MOVING,				(float)0		},
+	{ TASK_FACE_PLAYER,				(float)0.5		},
+};
+
+Schedule_t	slGruntMoveAwayFail[] =
+{
+	{
+		tlGruntMoveAwayFail,
+		ARRAYSIZE ( tlGruntMoveAwayFail ),
+		0,
+		0,
+		"GruntMoveAwayFail"
+	},
+};
+
+
+
+Task_t	tlGruntMoveAwayFollow[] =
+{
+	{ TASK_SET_FAIL_SCHEDULE,		(float)SCHED_TARGET_FACE },
+	{ TASK_STORE_LASTPOSITION,		(float)0		},
+	{ TASK_MOVE_AWAY_PATH,			(float)100				},
+	{ TASK_WALK_PATH_FOR_UNITS,		(float)100		},
+	{ TASK_STOP_MOVING,				(float)0		},
+	{ TASK_SET_SCHEDULE,			(float)SCHED_TARGET_FACE },
+};
+
+Schedule_t	slGruntMoveAwayFollow[] =
+{
+	{
+		tlGruntMoveAwayFollow,
+		ARRAYSIZE ( tlGruntMoveAwayFollow ),
+		0,
+		0,
+		"GruntMoveAwayFollow"
+	},
+};
+
 
 DEFINE_CUSTOM_SCHEDULES( CHGrunt )
 {
@@ -1924,6 +2136,12 @@ DEFINE_CUSTOM_SCHEDULES( CHGrunt )
 	slGruntRepel,
 	slGruntRepelAttack,
 	slGruntRepelLand,
+	slGruntFollow,
+	slGruntStopFollowing,
+	slGruntFaceTarget,
+	slGruntMoveAway,
+	slGruntMoveAwayFail,
+	slGruntMoveAwayFollow,
 };
 
 IMPLEMENT_CUSTOM_SCHEDULES( CHGrunt, CSquadMonster );
@@ -2126,6 +2344,10 @@ Schedule_t *CHGrunt :: GetSchedule( void )
 // new enemy
 			if ( HasConditions(bits_COND_NEW_ENEMY) )
 			{
+				// an ally that sees the player as his enemy stops following him
+				if ( m_hEnemy != NULL && m_hEnemy->IsPlayer() )
+					StopFollowing( TRUE );
+
 				if ( InSquad() )
 				{
 					MySquadLeader()->m_fEnemyEluded = FALSE;
@@ -2295,6 +2517,28 @@ Schedule_t *CHGrunt :: GetSchedule( void )
 		}
 	}
 
+	// Sweet Half-Life: follow the player, after Barney
+	if ( m_hEnemy == NULL && IsFollowing() )
+	{
+		if ( !m_hTargetEnt->IsAlive() )
+		{
+			// UNDONE: Comment about the recently dead player here?
+			StopFollowing( FALSE );
+		}
+		else
+		{
+			if ( HasConditions( bits_COND_GRUNT_PUSH ) )
+			{
+				return GetScheduleOfType( SCHED_MOVE_AWAY_FOLLOW );
+			}
+			return GetScheduleOfType( SCHED_TARGET_FACE );
+		}
+	}
+
+	if ( HasConditions( bits_COND_GRUNT_PUSH ) )
+	{
+		return GetScheduleOfType( SCHED_MOVE_AWAY );
+	}
 	
 	// no special cases here, call the base class
 	return CSquadMonster :: GetSchedule();
@@ -2446,9 +2690,130 @@ Schedule_t* CHGrunt :: GetScheduleOfType ( int Type )
 		{
 			return &slGruntRepelLand[ 0 ];
 		}
+	case SCHED_MOVE_AWAY:
+		{
+			return &slGruntMoveAway[ 0 ];
+		}
+	case SCHED_MOVE_AWAY_FOLLOW:
+		{
+			return &slGruntMoveAwayFollow[ 0 ];
+		}
+	case SCHED_MOVE_AWAY_FAIL:
+		{
+			return &slGruntMoveAwayFail[ 0 ];
+		}
+	case SCHED_TARGET_CHASE:
+		{
+			return &slGruntFollow[ 0 ];
+		}
+	case SCHED_TARGET_FACE:
+		{
+			return &slGruntFaceTarget[ 0 ];
+		}
+	case SCHED_CANT_FOLLOW:
+		{
+			return &slGruntStopFollowing[ 0 ];
+		}
 	default:
 		{
 			return CSquadMonster :: GetScheduleOfType ( Type );
+		}
+	}
+}
+
+
+//=========================================================
+// Sweet Half-Life: allied grunts. While trigger_playerally
+// has set gpGlobals->allied, a grunt follows the player
+// who uses him and steps aside when pushed, like Barney
+// (CTalkMonster's follower code).
+//=========================================================
+void CHGrunt::StopFollowing( BOOL clearSchedule )
+{
+	if ( IsFollowing() )
+	{
+		if ( !(m_afMemory & bits_MEMORY_PROVOKED) )
+		{
+		}
+
+		SENTENCEG_PlayRndSz( ENT(pev), "HG_USEOFF", 0.7, GRUNT_ATTN, 0, m_voicePitch);
+		JustSpoke();
+
+		if ( m_movementGoal == MOVEGOAL_TARGETENT )
+			RouteClear(); // Stop him from walking toward the player
+		m_hTargetEnt = NULL;
+		if ( clearSchedule )
+			ClearSchedule();
+		if ( m_hEnemy != NULL )
+			m_IdealMonsterState = MONSTERSTATE_COMBAT;
+	}
+}
+
+
+void CHGrunt::StartFollowing( CBaseEntity *pLeader )
+{
+	SENTENCEG_PlayRndSz( ENT(pev), "HG_USEON", 0.7, GRUNT_ATTN, 0, m_voicePitch);
+	JustSpoke();
+
+	if ( m_hEnemy != NULL )
+		m_IdealMonsterState = MONSTERSTATE_ALERT;
+
+	m_hTargetEnt = pLeader;
+	ClearConditions( bits_COND_GRUNT_PUSH );
+	ClearSchedule();
+}
+
+
+BOOL CHGrunt::CanFollow( void )
+{
+	if ( m_MonsterState == MONSTERSTATE_SCRIPT )
+		return FALSE;
+
+	if ( !IsAlive() )
+		return FALSE;
+
+	return !IsFollowing();
+}
+
+
+void CHGrunt :: AllyUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+{
+	if ( !gpGlobals->allied )
+		return;
+
+	if ( pCaller != NULL && pCaller->IsPlayer() )
+	{
+		// Pre-disaster followers can't be used
+		if ( pev->spawnflags & SF_MONSTER_PREDISASTER )
+		{
+			return;
+		}
+		else if ( CanFollow() )
+		{
+			StartFollowing( pCaller );
+		}
+		else
+		{
+			StopFollowing( TRUE );
+		}
+	}
+}
+
+
+void CHGrunt :: AllyTouch( CBaseEntity *pOther )
+{
+	// Did the player touch me?
+	if ( pOther->IsPlayer() )
+	{
+		if ( !gpGlobals->allied )
+			return;
+
+		// Heuristic for determining if the player is pushing me away
+		float speed = fabs(pOther->pev->velocity.x) + fabs(pOther->pev->velocity.y);
+		if ( speed > 50 )
+		{
+			SetConditions( bits_COND_GRUNT_PUSH );
+			MakeIdealYaw( pOther->pev->origin );
 		}
 	}
 }
