@@ -164,6 +164,23 @@ SOURCE=.\airtank.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\akatiyama.cpp
+
+!IF  "$(CFG)" == "hl - Win32 Release"
+
+# SUBTRACT CPP /GX /QIfdiv
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
+
+!ENDIF 
+
+# End Source File
+# Begin Source File
+
 SOURCE=.\animating.cpp
 # End Source File
 # Begin Source File
@@ -372,11 +389,32 @@ SOURCE=.\hassassin.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\hassault.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\headcrab.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\healthkit.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hevsci.cpp
+
+!IF  "$(CFG)" == "hl - Win32 Release"
+
+# SUBTRACT CPP /GX /QIfdiv
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -425,11 +463,45 @@ SOURCE=.\items.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\kingpin.cpp
+
+!IF  "$(CFG)" == "hl - Win32 Release"
+
+# SUBTRACT CPP /GX /QIfdiv
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
+
+!ENDIF 
+
+# End Source File
+# Begin Source File
+
 SOURCE=.\leech.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\lights.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\m16.cpp
+
+!IF  "$(CFG)" == "hl - Win32 Release"
+
+# SUBTRACT CPP /GX /QIfdiv
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -481,6 +553,23 @@ SOURCE=.\plane.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\plasma.cpp
+
+!IF  "$(CFG)" == "hl - Win32 Release"
+
+# SUBTRACT CPP /GX /QIfdiv
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
+
+!ENDIF 
+
+# End Source File
+# Begin Source File
+
 SOURCE=.\plats.cpp
 # End Source File
 # Begin Source File
@@ -501,7 +590,41 @@ SOURCE=..\pm_shared\pm_shared.c
 # End Source File
 # Begin Source File
 
+SOURCE=.\probe.cpp
+
+!IF  "$(CFG)" == "hl - Win32 Release"
+
+# SUBTRACT CPP /GX /QIfdiv
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
+
+!ENDIF 
+
+# End Source File
+# Begin Source File
+
 SOURCE=.\python.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\race.cpp
+
+!IF  "$(CFG)" == "hl - Win32 Release"
+
+# SUBTRACT CPP /GX /QIfdiv
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -598,6 +721,23 @@ SOURCE=.\turret.cpp
 # Begin Source File
 
 SOURCE=.\util.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\vulcan.cpp
+
+!IF  "$(CFG)" == "hl - Win32 Release"
+
+# SUBTRACT CPP /GX /QIfdiv
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
