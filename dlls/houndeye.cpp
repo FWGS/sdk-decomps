@@ -25,7 +25,6 @@
 #include	"nodes.h"
 #include	"squadmonster.h"
 #include	"soundent.h"
-#include	"game.h"
 
 extern CGraph WorldGraph;
 
