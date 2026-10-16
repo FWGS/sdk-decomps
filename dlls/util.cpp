@@ -725,6 +725,54 @@ void UTIL_ScreenShake( const Vector &center, float amplitude, float frequency, f
 
 
 
+// Sweet Half-Life: UTIL_ScreenShake for players off the ground too (the
+// kingpin's quakes; name ours)
+void UTIL_ScreenShakeAir( const Vector &center, float amplitude, float frequency, float duration, float radius )
+{
+	int			i;
+	float		localAmplitude;
+	ScreenShake	shake;
+
+	shake.duration = FixedUnsigned16( duration, 1<<12 );		// 4.12 fixed
+	shake.frequency = FixedUnsigned16( frequency, 1<<8 );	// 8.8 fixed
+
+	for ( i = 1; i <= gpGlobals->maxClients; i++ )
+	{
+		CBaseEntity *pPlayer = UTIL_PlayerByIndex( i );
+
+		if ( !pPlayer )	// shake them in the air too
+			continue;
+
+		localAmplitude = 0;
+
+		if ( radius <= 0 )
+			localAmplitude = amplitude;
+		else
+		{
+			Vector delta = center - pPlayer->pev->origin;
+			float distance = delta.Length();
+	
+			// Had to get rid of this falloff - it didn't work well
+			if ( distance < radius )
+				localAmplitude = amplitude;//radius - distance;
+		}
+		if ( localAmplitude )
+		{
+			shake.amplitude = FixedUnsigned16( localAmplitude, 1<<12 );		// 4.12 fixed
+			
+			MESSAGE_BEGIN( MSG_ONE, gmsgShake, NULL, pPlayer->edict() );		// use the magic #1 for "one client"
+				
+				WRITE_SHORT( shake.amplitude );				// shake amount
+				WRITE_SHORT( shake.duration );				// shake lasts this long
+				WRITE_SHORT( shake.frequency );				// shake noise frequency
+
+			MESSAGE_END();
+		}
+	}
+}
+
+
+
 void UTIL_ScreenShakeAll( const Vector &center, float amplitude, float frequency, float duration )
 {
 	UTIL_ScreenShake( center, amplitude, frequency, duration, 0 );
