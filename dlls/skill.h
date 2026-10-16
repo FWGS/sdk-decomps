@@ -53,6 +53,7 @@ struct skilldata_t
 	float hgruntDmgKick;
 	float hgruntShotgunPellets;
 	float hgruntGrenadeSpeed;
+	float hassaultHealth;
 
 	float houndeyeHealth;
 	float houndeyeDmgBlast;
@@ -77,6 +78,7 @@ struct skilldata_t
 	float nihilanthZap;
 
 	float scientistHealth;
+	float HEVscientistHealth;
 
 	float snarkHealth;
 	float snarkDmgBite;
@@ -85,10 +87,15 @@ struct skilldata_t
 	float zombieHealth;
 	float zombieDmgOneSlash;
 	float zombieDmgBothSlash;
+	float raceHealth;
 
 	float turretHealth;
 	float miniturretHealth;
 	float sentryHealth;
+	float kingpinHealth;
+	float probeHealth;
+	float probeDmgShoot;
+	float probeDmgExpl;
 
 
 // Player Weapons
@@ -96,6 +103,8 @@ struct skilldata_t
 	float plrDmg9MM;
 	float plrDmg357;
 	float plrDmgMP5;
+	float plrDmgM16;
+	float plrDmgVulcan;
 	float plrDmgM203Grenade;
 	float plrDmgBuckshot;
 	float plrDmgCrossbowClient;
@@ -108,12 +117,18 @@ struct skilldata_t
 	float plrDmgHandGrenade;
 	float plrDmgSatchel;
 	float plrDmgTripmine;
+	float plrDmgPlasma;
+	float plrDmgPlasmaBig;
 	
 // weapons shared by monsters
 	float monDmg9MM;
 	float monDmgMP5;
+	float monDmgM16;
+	float monDmgVulcan;
 	float monDmg12MM;
 	float monDmgHornet;
+	float monDmgPlasma;
+	float monDmgPlasmaBig;
 
 // health/suit charge
 	float suitchargerCapacity;

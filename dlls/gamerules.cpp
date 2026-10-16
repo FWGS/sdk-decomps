@@ -168,6 +168,9 @@ void CGameRules::RefreshSkillData ( void )
 	gSkillData.hgruntShotgunPellets = GetSkillCvar( "sk_hgrunt_pellets");
 	gSkillData.hgruntGrenadeSpeed = GetSkillCvar( "sk_hgrunt_gspeed");
 
+	// Human assault
+	gSkillData.hassaultHealth = GetSkillCvar( "sk_hassault_health");
+
 	// Houndeye
 	gSkillData.houndeyeHealth = GetSkillCvar( "sk_houndeye_health");
 	gSkillData.houndeyeDmgBlast = GetSkillCvar( "sk_houndeye_dmg_blast");
@@ -200,6 +203,9 @@ void CGameRules::RefreshSkillData ( void )
 	// Scientist
 	gSkillData.scientistHealth = GetSkillCvar( "sk_scientist_health");
 
+	// HEV scientist
+	gSkillData.HEVscientistHealth = GetSkillCvar( "sk_HEVscientist_health");
+
 	// Snark
 	gSkillData.snarkHealth = GetSkillCvar( "sk_snark_health");
 	gSkillData.snarkDmgBite = GetSkillCvar( "sk_snark_dmg_bite");
@@ -210,6 +216,9 @@ void CGameRules::RefreshSkillData ( void )
 	gSkillData.zombieDmgOneSlash = GetSkillCvar( "sk_zombie_dmg_one_slash");
 	gSkillData.zombieDmgBothSlash = GetSkillCvar( "sk_zombie_dmg_both_slash");
 
+	// Race
+	gSkillData.raceHealth = GetSkillCvar( "sk_race_health");
+
 	//Turret
 	gSkillData.turretHealth = GetSkillCvar( "sk_turret_health");
 
@@ -218,6 +227,14 @@ void CGameRules::RefreshSkillData ( void )
 	
 	// Sentry Turret
 	gSkillData.sentryHealth = GetSkillCvar( "sk_sentry_health");
+
+	// Kingpin
+	gSkillData.kingpinHealth = GetSkillCvar( "sk_kingpin_health");
+
+	// Probe
+	gSkillData.probeHealth = GetSkillCvar( "sk_probe_health");
+	gSkillData.probeDmgShoot = GetSkillCvar( "sk_probe_shoot");
+	gSkillData.probeDmgExpl = GetSkillCvar( "sk_probe_expl");
 
 // PLAYER WEAPONS
 
@@ -232,6 +249,12 @@ void CGameRules::RefreshSkillData ( void )
 
 	// MP5 Round
 	gSkillData.plrDmgMP5 = GetSkillCvar( "sk_plr_9mmAR_bullet");
+
+	// M16 Round
+	gSkillData.plrDmgM16 = GetSkillCvar( "sk_plr_M16_bullet");
+
+	// Vulcan
+	gSkillData.plrDmgVulcan = GetSkillCvar( "sk_plr_9mmVulcan_bullet");
 
 	// M203 grenade
 	gSkillData.plrDmgM203Grenade = GetSkillCvar( "sk_plr_9mmAR_grenade");
@@ -262,13 +285,23 @@ void CGameRules::RefreshSkillData ( void )
 	// Tripmine
 	gSkillData.plrDmgTripmine = GetSkillCvar( "sk_plr_tripmine");
 
+	// Plasma gun
+	gSkillData.plrDmgPlasma = GetSkillCvar( "sk_plr_plasma");
+	gSkillData.plrDmgPlasmaBig = GetSkillCvar( "sk_plr_plasmabig");
+
 	// MONSTER WEAPONS
 	gSkillData.monDmg12MM = GetSkillCvar( "sk_12mm_bullet");
 	gSkillData.monDmgMP5 = GetSkillCvar ("sk_9mmAR_bullet" );
+	gSkillData.monDmgM16 = GetSkillCvar ("sk_M16_bullet" );
+	gSkillData.monDmgVulcan = GetSkillCvar ("sk_9mmVulcan_bullet" );
 	gSkillData.monDmg9MM = GetSkillCvar( "sk_9mm_bullet");
 
 	// MONSTER HORNET
 	gSkillData.monDmgHornet = GetSkillCvar( "sk_hornet_dmg");
+
+	// MONSTER PLASMA
+	gSkillData.monDmgPlasma = GetSkillCvar( "sk_plasma");
+	gSkillData.monDmgPlasmaBig = GetSkillCvar( "sk_plasmabig");
 
 	// PLAYER HORNET
 // Up to this point, player hornet damage and monster hornet damage were both using
@@ -284,7 +317,7 @@ void CGameRules::RefreshSkillData ( void )
 	gSkillData.batteryCapacity = GetSkillCvar( "sk_battery" );
 	gSkillData.healthchargerCapacity = GetSkillCvar ( "sk_healthcharger" );
 	gSkillData.healthkitCapacity = GetSkillCvar ( "sk_healthkit" );
-	gSkillData.scientistHeal = GetSkillCvar ( "sk_scientist_heal" );
+	gSkillData.scientistHeal = 25;
 
 	// monster damage adj
 	gSkillData.monHead = GetSkillCvar( "sk_monster_head" );

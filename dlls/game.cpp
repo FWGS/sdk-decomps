@@ -153,6 +153,11 @@ cvar_t	sk_hgrunt_gspeed1 = {"sk_hgrunt_gspeed1","0"};
 cvar_t	sk_hgrunt_gspeed2 = {"sk_hgrunt_gspeed2","0"};
 cvar_t	sk_hgrunt_gspeed3 = {"sk_hgrunt_gspeed3","0"};
 
+// Human assault
+cvar_t	sk_hassault_health1 = {"sk_hassault_health1","0"};
+cvar_t	sk_hassault_health2 = {"sk_hassault_health2","0"};
+cvar_t	sk_hassault_health3 = {"sk_hassault_health3","0"};
+
 // Houndeye
 cvar_t	sk_houndeye_health1 = {"sk_houndeye_health1","0"};
 cvar_t	sk_houndeye_health2 = {"sk_houndeye_health2","0"};
@@ -231,6 +236,11 @@ cvar_t	sk_scientist_health1 = {"sk_scientist_health1","0"};
 cvar_t	sk_scientist_health2 = {"sk_scientist_health2","0"};
 cvar_t	sk_scientist_health3 = {"sk_scientist_health3","0"};
 
+// HEV scientist
+cvar_t	sk_HEVscientist_health1 = {"sk_HEVscientist_health1","0"};
+cvar_t	sk_HEVscientist_health2 = {"sk_HEVscientist_health2","0"};
+cvar_t	sk_HEVscientist_health3 = {"sk_HEVscientist_health3","0"};
+
 
 // Snark
 cvar_t	sk_snark_health1 = {"sk_snark_health1","0"};
@@ -260,6 +270,11 @@ cvar_t	sk_zombie_dmg_both_slash1 = {"sk_zombie_dmg_both_slash1","0"};
 cvar_t	sk_zombie_dmg_both_slash2 = {"sk_zombie_dmg_both_slash2","0"};
 cvar_t	sk_zombie_dmg_both_slash3 = {"sk_zombie_dmg_both_slash3","0"};
 
+// Race
+cvar_t	sk_race_health1 = {"sk_race_health1","0"};
+cvar_t	sk_race_health2 = {"sk_race_health2","0"};
+cvar_t	sk_race_health3 = {"sk_race_health3","0"};
+
 
 //Turret
 cvar_t	sk_turret_health1 = {"sk_turret_health1","0"};
@@ -277,6 +292,22 @@ cvar_t	sk_miniturret_health3 = {"sk_miniturret_health3","0"};
 cvar_t	sk_sentry_health1 = {"sk_sentry_health1","0"};
 cvar_t	sk_sentry_health2 = {"sk_sentry_health2","0"};
 cvar_t	sk_sentry_health3 = {"sk_sentry_health3","0"};
+
+// Kingpin
+cvar_t	sk_kingpin_health1 = {"sk_kingpin_health1","0"};
+cvar_t	sk_kingpin_health2 = {"sk_kingpin_health2","0"};
+cvar_t	sk_kingpin_health3 = {"sk_kingpin_health3","0"};
+
+// Probe
+cvar_t	sk_probe_health1 = {"sk_probe_health1","0"};
+cvar_t	sk_probe_health2 = {"sk_probe_health2","0"};
+cvar_t	sk_probe_health3 = {"sk_probe_health3","0"};
+cvar_t	sk_probe_shoot1 = {"sk_probe_shoot1","0"};
+cvar_t	sk_probe_shoot2 = {"sk_probe_shoot2","0"};
+cvar_t	sk_probe_shoot3 = {"sk_probe_shoot3","0"};
+cvar_t	sk_probe_expl1 = {"sk_probe_expl1","0"};
+cvar_t	sk_probe_expl2 = {"sk_probe_expl2","0"};
+cvar_t	sk_probe_expl3 = {"sk_probe_expl3","0"};
 
 
 // PLAYER WEAPONS
@@ -300,6 +331,16 @@ cvar_t	sk_plr_357_bullet3 = {"sk_plr_357_bullet3","0"};
 cvar_t	sk_plr_9mmAR_bullet1 = {"sk_plr_9mmAR_bullet1","0"};
 cvar_t	sk_plr_9mmAR_bullet2 = {"sk_plr_9mmAR_bullet2","0"};
 cvar_t	sk_plr_9mmAR_bullet3 = {"sk_plr_9mmAR_bullet3","0"};
+
+// M16 Round
+cvar_t	sk_plr_M16_bullet1 = {"sk_plr_M16_bullet1","0"};
+cvar_t	sk_plr_M16_bullet2 = {"sk_plr_M16_bullet2","0"};
+cvar_t	sk_plr_M16_bullet3 = {"sk_plr_M16_bullet3","0"};
+
+// Vulcan
+cvar_t	sk_plr_9mmVulcan_bullet1 = {"sk_plr_9mmVulcan_bullet1","0"};
+cvar_t	sk_plr_9mmVulcan_bullet2 = {"sk_plr_9mmVulcan_bullet2","0"};
+cvar_t	sk_plr_9mmVulcan_bullet3 = {"sk_plr_9mmVulcan_bullet3","0"};
 
 
 // M203 grenade
@@ -363,6 +404,14 @@ cvar_t	sk_plr_tripmine1 = {"sk_plr_tripmine1","0"};
 cvar_t	sk_plr_tripmine2 = {"sk_plr_tripmine2","0"};
 cvar_t	sk_plr_tripmine3 = {"sk_plr_tripmine3","0"};
 
+// Plasma gun
+cvar_t	sk_plr_plasma1 = {"sk_plr_plasma1","0"};
+cvar_t	sk_plr_plasma2 = {"sk_plr_plasma2","0"};
+cvar_t	sk_plr_plasma3 = {"sk_plr_plasma3","0"};
+cvar_t	sk_plr_plasmabig1 = {"sk_plr_plasmabig1","0"};
+cvar_t	sk_plr_plasmabig2 = {"sk_plr_plasmabig2","0"};
+cvar_t	sk_plr_plasmabig3 = {"sk_plr_plasmabig3","0"};
+
 
 // WORLD WEAPONS
 cvar_t	sk_12mm_bullet1 = {"sk_12mm_bullet1","0"};
@@ -373,6 +422,14 @@ cvar_t	sk_9mmAR_bullet1 = {"sk_9mmAR_bullet1","0"};
 cvar_t	sk_9mmAR_bullet2 = {"sk_9mmAR_bullet2","0"};
 cvar_t	sk_9mmAR_bullet3 = {"sk_9mmAR_bullet3","0"};
 
+cvar_t	sk_M16_bullet1 = {"sk_M16_bullet1","0"};
+cvar_t	sk_M16_bullet2 = {"sk_M16_bullet2","0"};
+cvar_t	sk_M16_bullet3 = {"sk_M16_bullet3","0"};
+
+cvar_t	sk_9mmVulcan_bullet1 = {"sk_9mmVulcan_bullet1","0"};
+cvar_t	sk_9mmVulcan_bullet2 = {"sk_9mmVulcan_bullet2","0"};
+cvar_t	sk_9mmVulcan_bullet3 = {"sk_9mmVulcan_bullet3","0"};
+
 cvar_t	sk_9mm_bullet1 = {"sk_9mm_bullet1","0"};
 cvar_t	sk_9mm_bullet2 = {"sk_9mm_bullet2","0"};
 cvar_t	sk_9mm_bullet3 = {"sk_9mm_bullet3","0"};
@@ -382,6 +439,13 @@ cvar_t	sk_9mm_bullet3 = {"sk_9mm_bullet3","0"};
 cvar_t	sk_hornet_dmg1 = {"sk_hornet_dmg1","0"};
 cvar_t	sk_hornet_dmg2 = {"sk_hornet_dmg2","0"};
 cvar_t	sk_hornet_dmg3 = {"sk_hornet_dmg3","0"};
+
+cvar_t	sk_plasma1 = {"sk_plasma1","0"};
+cvar_t	sk_plasma2 = {"sk_plasma2","0"};
+cvar_t	sk_plasma3 = {"sk_plasma3","0"};
+cvar_t	sk_plasmabig1 = {"sk_plasmabig1","0"};
+cvar_t	sk_plasmabig2 = {"sk_plasmabig2","0"};
+cvar_t	sk_plasmabig3 = {"sk_plasmabig3","0"};
 
 // HEALTH/CHARGE
 cvar_t	sk_suitcharger1	= { "sk_suitcharger1","0" };
@@ -399,10 +463,6 @@ cvar_t	sk_healthcharger3	= { "sk_healthcharger3","0" };
 cvar_t	sk_healthkit1	= { "sk_healthkit1","0" };		
 cvar_t	sk_healthkit2	= { "sk_healthkit2","0" };		
 cvar_t	sk_healthkit3	= { "sk_healthkit3","0" };		
-
-cvar_t	sk_scientist_heal1	= { "sk_scientist_heal1","0" };	
-cvar_t	sk_scientist_heal2	= { "sk_scientist_heal2","0" };	
-cvar_t	sk_scientist_heal3	= { "sk_scientist_heal3","0" };	
 
 
 // monster damage adjusters
@@ -587,6 +647,11 @@ void GameDLLInit( void )
 	CVAR_REGISTER ( &sk_hgrunt_gspeed2 );
 	CVAR_REGISTER ( &sk_hgrunt_gspeed3 );
 
+	// Human assault
+	CVAR_REGISTER ( &sk_hassault_health1 );
+	CVAR_REGISTER ( &sk_hassault_health2 );
+	CVAR_REGISTER ( &sk_hassault_health3 );
+
 	// Houndeye
 	CVAR_REGISTER ( &sk_houndeye_health1 );// {"sk_houndeye_health1","0"};
 	CVAR_REGISTER ( &sk_houndeye_health2 );// {"sk_houndeye_health2","0"};
@@ -667,6 +732,11 @@ void GameDLLInit( void )
 	CVAR_REGISTER ( &sk_scientist_health2 );// {"sk_scientist_health2","0"};
 	CVAR_REGISTER ( &sk_scientist_health3 );// {"sk_scientist_health3","0"};
 
+	// HEV scientist
+	CVAR_REGISTER ( &sk_HEVscientist_health1 );
+	CVAR_REGISTER ( &sk_HEVscientist_health2 );
+	CVAR_REGISTER ( &sk_HEVscientist_health3 );
+
 
 	// Snark
 	CVAR_REGISTER ( &sk_snark_health1 );// {"sk_snark_health1","0"};
@@ -696,6 +766,11 @@ void GameDLLInit( void )
 	CVAR_REGISTER ( &sk_zombie_dmg_both_slash2 );// {"sk_zombie_dmg_both_slash2","0"};
 	CVAR_REGISTER ( &sk_zombie_dmg_both_slash3 );// {"sk_zombie_dmg_both_slash3","0"};
 
+	// Race
+	CVAR_REGISTER ( &sk_race_health1 );
+	CVAR_REGISTER ( &sk_race_health2 );
+	CVAR_REGISTER ( &sk_race_health3 );
+
 
 	//Turret
 	CVAR_REGISTER ( &sk_turret_health1 );// {"sk_turret_health1","0"};
@@ -713,6 +788,22 @@ void GameDLLInit( void )
 	CVAR_REGISTER ( &sk_sentry_health1 );// {"sk_sentry_health1","0"};
 	CVAR_REGISTER ( &sk_sentry_health2 );// {"sk_sentry_health2","0"};
 	CVAR_REGISTER ( &sk_sentry_health3 );// {"sk_sentry_health3","0"};
+
+	// Kingpin
+	CVAR_REGISTER ( &sk_kingpin_health1 );
+	CVAR_REGISTER ( &sk_kingpin_health2 );
+	CVAR_REGISTER ( &sk_kingpin_health3 );
+
+	// Probe
+	CVAR_REGISTER ( &sk_probe_health1 );
+	CVAR_REGISTER ( &sk_probe_health2 );
+	CVAR_REGISTER ( &sk_probe_health3 );
+	CVAR_REGISTER ( &sk_probe_shoot1 );
+	CVAR_REGISTER ( &sk_probe_shoot2 );
+	CVAR_REGISTER ( &sk_probe_shoot3 );
+	CVAR_REGISTER ( &sk_probe_expl1 );
+	CVAR_REGISTER ( &sk_probe_expl2 );
+	CVAR_REGISTER ( &sk_probe_expl3 );
 
 
 	// PLAYER WEAPONS
@@ -736,6 +827,16 @@ void GameDLLInit( void )
 	CVAR_REGISTER ( &sk_plr_9mmAR_bullet1 );// {"sk_plr_9mmAR_bullet1","0"};
 	CVAR_REGISTER ( &sk_plr_9mmAR_bullet2 );// {"sk_plr_9mmAR_bullet2","0"};
 	CVAR_REGISTER ( &sk_plr_9mmAR_bullet3 );// {"sk_plr_9mmAR_bullet3","0"};
+
+	// M16 Round
+	CVAR_REGISTER ( &sk_plr_M16_bullet1 );
+	CVAR_REGISTER ( &sk_plr_M16_bullet2 );
+	CVAR_REGISTER ( &sk_plr_M16_bullet3 );
+
+	// Vulcan
+	CVAR_REGISTER ( &sk_plr_9mmVulcan_bullet1 );
+	CVAR_REGISTER ( &sk_plr_9mmVulcan_bullet2 );
+	CVAR_REGISTER ( &sk_plr_9mmVulcan_bullet3 );
 
 
 	// M203 grenade
@@ -799,6 +900,14 @@ void GameDLLInit( void )
 	CVAR_REGISTER ( &sk_plr_tripmine2 );// {"sk_plr_tripmine2","0"};
 	CVAR_REGISTER ( &sk_plr_tripmine3 );// {"sk_plr_tripmine3","0"};
 
+	// Plasma gun
+	CVAR_REGISTER ( &sk_plr_plasma1 );
+	CVAR_REGISTER ( &sk_plr_plasma2 );
+	CVAR_REGISTER ( &sk_plr_plasma3 );
+	CVAR_REGISTER ( &sk_plr_plasmabig1 );
+	CVAR_REGISTER ( &sk_plr_plasmabig2 );
+	CVAR_REGISTER ( &sk_plr_plasmabig3 );
+
 
 	// WORLD WEAPONS
 	CVAR_REGISTER ( &sk_12mm_bullet1 );// {"sk_12mm_bullet1","0"};
@@ -809,15 +918,30 @@ void GameDLLInit( void )
 	CVAR_REGISTER ( &sk_9mmAR_bullet2 );// {"sk_9mm_bullet1","0"};
 	CVAR_REGISTER ( &sk_9mmAR_bullet3 );// {"sk_9mm_bullet1","0"};
 
+	CVAR_REGISTER ( &sk_M16_bullet1 );
+	CVAR_REGISTER ( &sk_M16_bullet2 );
+	CVAR_REGISTER ( &sk_M16_bullet3 );
+
 	CVAR_REGISTER ( &sk_9mm_bullet1 );// {"sk_9mm_bullet1","0"};
 	CVAR_REGISTER ( &sk_9mm_bullet2 );// {"sk_9mm_bullet2","0"};
 	CVAR_REGISTER ( &sk_9mm_bullet3 );// {"sk_9mm_bullet3","0"};
+
+	CVAR_REGISTER ( &sk_9mmVulcan_bullet1 );
+	CVAR_REGISTER ( &sk_9mmVulcan_bullet2 );
+	CVAR_REGISTER ( &sk_9mmVulcan_bullet3 );
 
 
 	// HORNET
 	CVAR_REGISTER ( &sk_hornet_dmg1 );// {"sk_hornet_dmg1","0"};
 	CVAR_REGISTER ( &sk_hornet_dmg2 );// {"sk_hornet_dmg2","0"};
 	CVAR_REGISTER ( &sk_hornet_dmg3 );// {"sk_hornet_dmg3","0"};
+
+	CVAR_REGISTER ( &sk_plasma1 );
+	CVAR_REGISTER ( &sk_plasma2 );
+	CVAR_REGISTER ( &sk_plasma3 );
+	CVAR_REGISTER ( &sk_plasmabig1 );
+	CVAR_REGISTER ( &sk_plasmabig2 );
+	CVAR_REGISTER ( &sk_plasmabig3 );
 
 	// HEALTH/SUIT CHARGE DISTRIBUTION
 	CVAR_REGISTER ( &sk_suitcharger1 );
@@ -835,10 +959,6 @@ void GameDLLInit( void )
 	CVAR_REGISTER ( &sk_healthkit1 );
 	CVAR_REGISTER ( &sk_healthkit2 );
 	CVAR_REGISTER ( &sk_healthkit3 );
-
-	CVAR_REGISTER ( &sk_scientist_heal1 );
-	CVAR_REGISTER ( &sk_scientist_heal2 );
-	CVAR_REGISTER ( &sk_scientist_heal3 );
 
 // monster damage adjusters
 	CVAR_REGISTER ( &sk_monster_head1 );
@@ -884,5 +1004,6 @@ void GameDLLInit( void )
 // END REGISTER CVARS FOR SKILL LEVEL STUFF
 
 	SERVER_COMMAND( "exec skill.cfg\n" );
+	SERVER_COMMAND( "exec shlskill.cfg\n" );
 }
 
