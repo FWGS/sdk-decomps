@@ -56,8 +56,8 @@ typedef struct
 	// Sweet Half-Life: three more, past the end of the engine's own
 	// globals (names ours)
 	char		allied;				// trigger_playerally: grunts follow the player
-	float		plasmaSmallSprite;	// sprites/plasmasmall.spr (plasma gun, race)
-	float		plasmaSprite;		// sprites/plasma.spr
+	int			plasmaSmallSprite;	// sprites/plasmasmall.spr (plasma gun, race)
+	int			plasmaSprite;		// sprites/plasma.spr
 } globalvars_t;
 
 
