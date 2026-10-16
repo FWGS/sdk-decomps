@@ -16,8 +16,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef int BOOL;
-
 // hack into header files that we can ship
 typedef int qboolean;
 typedef unsigned char byte;
