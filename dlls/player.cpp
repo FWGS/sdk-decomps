@@ -3163,6 +3163,11 @@ int CBasePlayer::Restore( CRestore &restore )
 		UTIL_SetSize(pev, VEC_HULL_MIN, VEC_HULL_MAX);
 	}
 
+	if ( m_fLongJump )
+	{
+		g_engfuncs.pfnSetPhysicsKeyValue( edict(), "slj", "1" );
+	}
+
 	RenewItems();
 
 	return status;
