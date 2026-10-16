@@ -133,6 +133,12 @@ void CGenericMonster :: Spawn()
 void CGenericMonster :: Precache()
 {
 	PRECACHE_MODEL( (char *)STRING(pev->model) );
+
+	if ( FStrEq( STRING(pev->model), "models/loader.mdl" ) )
+	{
+		PRECACHE_SOUND( "ambience/loader_hydra1.wav" );
+		PRECACHE_SOUND( "ambience/loader_step1.wav" );
+	}
 }	
 
 //=========================================================
