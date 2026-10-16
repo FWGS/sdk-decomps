@@ -570,6 +570,23 @@ SOURCE=.\plasma.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\plasmaball.cpp
+
+!IF  "$(CFG)" == "hl - Win32 Release"
+
+# SUBTRACT CPP /GX /QIfdiv
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
+
+!ENDIF 
+
+# End Source File
+# Begin Source File
+
 SOURCE=.\plats.cpp
 # End Source File
 # Begin Source File
