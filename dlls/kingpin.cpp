@@ -28,6 +28,9 @@
 #include "effects.h"
 #include "game.h"
 
+// util.cpp: UTIL_ScreenShake without its FL_ONGROUND test (shakes players in the air too)
+extern void UTIL_ScreenShakeAir( const Vector &center, float amplitude, float frequency, float duration, float radius );
+
 #define KINGPIN_MAX_MARKERS		16
 #define KINGPIN_MAX_FRIENDS		4
 #define KINGPIN_BEAMS			4
@@ -2552,7 +2555,7 @@ void CKingpinSpire :: ToppleThink( void )
 		WRITE_BYTE( TE_EXPLFLAG_NONE );
 	MESSAGE_END();
 
-	UTIL_ScreenShake( pev->origin, 16, 128, 0.4, m_flHeight );
+	UTIL_ScreenShakeAir( pev->origin, 16, 128, 0.4, m_flHeight );
 
 	if (m_iExplodeCount > 3)
 	{
@@ -2604,7 +2607,7 @@ void CKingpinSpire :: Explode( const Vector &vecPos )
 	MESSAGE_END();
 
 	UTIL_EmitAmbientSound( ENT(pev), vecPos, "ambience/biggun3.wav", 0.9, 0.2, 0, RANDOM_LONG( 90, 99 ) );
-	UTIL_ScreenShake( pev->origin, 16, 1, 1, 0 );
+	UTIL_ScreenShakeAir( pev->origin, 16, 1, 1, 0 );
 	::RadiusDamage( vecPos, pev, pev, 50, 300, CLASS_ALIEN_MILITARY, DMG_BLAST );
 }
 
@@ -2800,6 +2803,6 @@ void CKingpinRock :: Explode( const Vector &vecPos )
 		WRITE_BYTE( TE_EXPLFLAG_NONE );
 	MESSAGE_END();
 
-	UTIL_ScreenShake( pev->origin, 16, 16, 1.5, 512 );
+	UTIL_ScreenShakeAir( pev->origin, 16, 16, 1.5, 512 );
 	::RadiusDamage( vecPos, pev, pev, 50, 200, CLASS_ALIEN_MILITARY, DMG_BLAST );
 }
