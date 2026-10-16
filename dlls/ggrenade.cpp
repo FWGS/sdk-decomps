@@ -78,7 +78,14 @@ void CGrenade::Explode( TraceResult *pTrace, int bitsDamageType )
 		{
 			WRITE_SHORT( g_sModelIndexWExplosion );
 		}
-		WRITE_BYTE( (pev->dmg - 50) * .60  ); // scale * 10
+		if ( pev->dmg < 50 )
+		{
+			WRITE_BYTE( 25 ); // scale * 10
+		}
+		else
+		{
+			WRITE_BYTE( (pev->dmg - 50) * .60  ); // scale * 10
+		}
 		WRITE_BYTE( 15  ); // framerate
 		WRITE_BYTE( TE_EXPLFLAG_NONE );
 	MESSAGE_END();
@@ -140,7 +147,14 @@ void CGrenade::Smoke( void )
 			WRITE_COORD( pev->origin.y );
 			WRITE_COORD( pev->origin.z );
 			WRITE_SHORT( g_sModelIndexSmoke );
-			WRITE_BYTE( (pev->dmg - 50) * 0.80 ); // scale * 10
+			if ( pev->dmg < 50 )
+			{
+				WRITE_BYTE( 35 ); // scale * 10
+			}
+			else
+			{
+				WRITE_BYTE( (pev->dmg - 50) * 0.80 ); // scale * 10
+			}
 			WRITE_BYTE( 12  ); // framerate
 		MESSAGE_END();
 	}
