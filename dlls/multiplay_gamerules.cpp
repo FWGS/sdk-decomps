@@ -107,6 +107,12 @@ void CHalfLifeMultiplay::RefreshSkillData( void )
 	// MP5 Round
 	gSkillData.plrDmgMP5 = 12;
 
+	// M16 Round
+	gSkillData.plrDmgM16 = 15;
+
+	// Vulcan Round
+	gSkillData.plrDmgVulcan = 10;
+
 	// M203 grenade
 	gSkillData.plrDmgM203Grenade = 100;
 
@@ -131,6 +137,10 @@ void CHalfLifeMultiplay::RefreshSkillData( void )
 
 	// Tripmine
 	gSkillData.plrDmgTripmine = 150;
+
+	// Plasma gun
+	gSkillData.plrDmgPlasma = 20;
+	gSkillData.plrDmgPlasmaBig = 100;
 
 	// hornet
 	gSkillData.plrDmgHornet = 10;
