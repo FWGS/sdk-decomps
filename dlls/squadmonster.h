@@ -46,7 +46,7 @@
 // global slots
 #define bits_SLOT_SQUAD_SPLIT		( 1 << 10 )// squad members don't all have the same enemy
 
-#define NUM_SLOTS			11// update this every time you add/remove a slot.
+#define NUM_SLOTS			14// update this every time you add/remove a slot.
 
 #define	MAX_SQUAD_MEMBERS	5
 
