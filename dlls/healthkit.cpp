@@ -257,3 +257,112 @@ void CWallHealth::Off(void)
 	else
 		SetThink( SUB_DoNothing );
 }
+
+
+//-------------------------------------------------------------
+// Xen health kit
+//-------------------------------------------------------------
+class CXenHealth : public CItem
+{
+	void Spawn( void );
+	void Precache( void );
+	BOOL MyTouch( CBasePlayer *pPlayer );
+	void EXPORT MyAnimate( void );
+
+	int m_iSpriteTexture;
+};
+
+
+LINK_ENTITY_TO_CLASS( item_xenhealthkit, CXenHealth );
+
+void CXenHealth :: Spawn( void )
+{
+	Precache( );
+	SET_MODEL(ENT(pev), "models/w_xenmedkit.mdl");
+
+	CItem::Spawn();
+
+	pev->frame = RANDOM_FLOAT( 0, 255 );
+	UTIL_EmitAmbientSound( ENT(pev), pev->origin, "ambience/alien_beacon.wav", 0.6, 1.25, SND_SPAWNING, 100 );
+
+	SetThink( MyAnimate );
+	pev->nextthink = gpGlobals->time + 0.1;
+	pev->animtime = gpGlobals->time;
+
+	pev->rendermode = kRenderTransTexture;
+	pev->renderamt = 160;
+}
+
+void CXenHealth::Precache( void )
+{
+	PRECACHE_MODEL("models/w_xenmedkit.mdl");
+	m_iSpriteTexture = PRECACHE_MODEL("sprites/xspark2.spr");
+	PRECACHE_SOUND("ambience/alien_beacon.wav");
+	PRECACHE_SOUND("clistal.wav");
+}
+
+BOOL CXenHealth::MyTouch( CBasePlayer *pPlayer )
+{
+	if ( pPlayer->TakeHealth( gSkillData.healthkitCapacity, DMG_GENERIC ) )
+	{
+		MESSAGE_BEGIN( MSG_ONE, gmsgItemPickup, NULL, pPlayer->pev );
+			WRITE_STRING( STRING(pev->classname) );
+		MESSAGE_END();
+
+		EMIT_SOUND(ENT(pPlayer->pev), CHAN_ITEM, "clistal.wav", 1, 0.8);
+		UTIL_EmitAmbientSound( ENT(pev), pev->origin, "ambience/alien_beacon.wav", 0, 0, SND_STOP, 0 );
+
+		if ( g_pGameRules->ItemShouldRespawn( this ) )
+		{
+			Respawn();
+		}
+		else
+		{
+			UTIL_Remove(this);	
+		}
+
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
+void CXenHealth::MyAnimate( void )
+{
+	pev->frame += (gpGlobals->time - pev->animtime) * 50;
+	pev->animtime = gpGlobals->time;
+
+	if ( pev->frame >= 255.0 )
+		pev->frame = 0;
+
+	if ( RANDOM_LONG( 0, 10 ) == 0 )
+	{
+		MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, pev->origin );
+			WRITE_BYTE( TE_DLIGHT );
+			WRITE_COORD( pev->origin.x );	// X
+			WRITE_COORD( pev->origin.y );	// Y
+			WRITE_COORD( pev->origin.z );	// Z
+			WRITE_BYTE( 5 );		// radius * 0.1
+			WRITE_BYTE( 224 );		// r
+			WRITE_BYTE( 224 );		// g
+			WRITE_BYTE( 96 );		// b
+			WRITE_BYTE( 10 );		// time * 10
+			WRITE_BYTE( 1 );		// decay * 0.1
+		MESSAGE_END( );
+	}
+
+	if ( RANDOM_LONG( 0, 15 ) == 0 )
+	{
+		MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, pev->origin );
+			WRITE_BYTE( TE_SPRITE );
+			WRITE_COORD( pev->origin.x + RANDOM_FLOAT( -40, 40 ) );
+			WRITE_COORD( pev->origin.y + RANDOM_FLOAT( -40, 40 ) );
+			WRITE_COORD( pev->origin.z + RANDOM_FLOAT( 8, 72 ) );
+			WRITE_SHORT( m_iSpriteTexture );
+			WRITE_BYTE( 10 );		// scale * 10
+			WRITE_BYTE( 100 );		// brightness
+		MESSAGE_END();
+	}
+
+	pev->nextthink = gpGlobals->time + 0.05;
+}
