@@ -417,7 +417,7 @@ CBaseEntity *CBarnacle :: TongueTouchEnt ( float *pflLength )
 		for ( int i = 0; i < count; i++ )
 		{
 			// only clients and monsters
-			if ( pList[i] != this && IRelationship( pList[i] ) > R_NO && pList[ i ]->pev->deadflag == DEAD_NO )	// this ent is one of our enemies. Barnacle tries to eat it.
+			if ( pList[i] != this && pList[i]->Classify() != 14 && IRelationship( pList[i] ) > R_NO && pList[ i ]->pev->deadflag == DEAD_NO )	// this ent is one of our enemies. Barnacle tries to eat it.
 			{
 				return pList[i];
 			}
