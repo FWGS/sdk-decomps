@@ -453,7 +453,7 @@ void CTalkMonster :: StartTask( Task_t *pTask )
 		break;
 
 	case TASK_WALK_PATH_FOR_UNITS:
-		m_movementActivity = ACT_WALK;
+		SetActivity( ACT_WALK );
 		break;
 
 	case TASK_MOVE_AWAY_PATH:
