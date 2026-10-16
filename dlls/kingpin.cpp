@@ -28,9 +28,6 @@
 #include "effects.h"
 #include "game.h"
 
-// util.cpp: UTIL_ScreenShake without its FL_ONGROUND test (shakes players in the air too)
-extern void UTIL_ScreenShakeAir( const Vector &center, float amplitude, float frequency, float duration, float radius );
-
 #define KINGPIN_MAX_MARKERS		16
 #define KINGPIN_MAX_FRIENDS		4
 #define KINGPIN_BEAMS			4
