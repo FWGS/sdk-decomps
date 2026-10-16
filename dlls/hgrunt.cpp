@@ -62,6 +62,7 @@ extern DLL_GLOBAL int		g_iSkillLevel;
 #define HGRUNT_HANDGRENADE			( 1 << 1)
 #define HGRUNT_GRENADELAUNCHER		( 1 << 2)
 #define HGRUNT_SHOTGUN				( 1 << 3)
+#define HGRUNT_M16					( 1 << 4)	// Sweet Half-Life
 
 #define HEAD_GROUP					1
 #define HEAD_GRUNT					0
@@ -72,6 +73,9 @@ extern DLL_GLOBAL int		g_iSkillLevel;
 #define GUN_MP5						0
 #define GUN_SHOTGUN					1
 #define GUN_NONE					2
+#define GUN_M16						3	// Sweet Half-Life
+#define HEAD_M16_A					4	// Sweet Half-Life (names ours)
+#define HEAD_M16_B					5
 
 //=========================================================
 // Monster's Anim Events Go Here
@@ -143,6 +147,7 @@ public:
 	Vector GetGunPosition( void );
 	void Shoot ( void );
 	void Shotgun ( void );
+	void ShootM16 ( void );
 	void PrescheduleThink ( void );
 	void GibMonster( void );
 	void SpeakSentence( void );
@@ -287,6 +292,10 @@ void CHGrunt :: GibMonster ( void )
 		if (FBitSet( pev->weapons, HGRUNT_SHOTGUN ))
 		{
 			pGun = DropItem( "weapon_shotgun", vecGunPos, vecGunAngles );
+		}
+		else if (FBitSet( pev->weapons, HGRUNT_M16 ))
+		{
+			pGun = DropItem( "weapon_m16", vecGunPos, vecGunAngles );
 		}
 		else
 		{
@@ -836,6 +845,35 @@ void CHGrunt :: Shotgun ( void )
 }
 
 //=========================================================
+// ShootM16 - Sweet Half-Life's M16 grunts
+//=========================================================
+void CHGrunt :: ShootM16 ( void )
+{
+	if (m_hEnemy == NULL)
+	{
+		return;
+	}
+
+	Vector vecShootOrigin = GetGunPosition();
+	Vector vecShootDir = ShootAtEnemy( vecShootOrigin );
+
+	UTIL_MakeVectors ( pev->angles );
+
+	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
+	EjectBrass ( vecShootOrigin - vecShootDir * 24, vecShellVelocity, pev->angles.y, m_iBrassShell, TE_BOUNCE_SHELL); 
+	// 10: one of Sweet Half-Life's new bullet types (the Bullet enum in
+	// weapons.h), the M16's
+	FireBullets(1, vecShootOrigin, vecShootDir, VECTOR_CONE_8DEGREES, 2048, 10 ); // shoot +-4 degrees
+
+	pev->effects |= EF_MUZZLEFLASH;
+	
+	m_cAmmoLoaded--;// take away a bullet!
+
+	Vector angDir = UTIL_VecToAngles( vecShootDir );
+	SetBlending( 0, angDir.x );
+}
+
+//=========================================================
 // HandleAnimEvent - catches the monster-specific messages
 // that occur when tagged animation frames are played.
 //=========================================================
@@ -860,6 +898,10 @@ void CHGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 			if (FBitSet( pev->weapons, HGRUNT_SHOTGUN ))
 			{
 				 DropItem( "weapon_shotgun", vecGunPos, vecGunAngles );
+			}
+			else if (FBitSet( pev->weapons, HGRUNT_M16 ))
+			{
+				 DropItem( "weapon_m16", vecGunPos, vecGunAngles );
 			}
 			else
 			{
@@ -926,6 +968,12 @@ void CHGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 					EMIT_SOUND( ENT(pev), CHAN_WEAPON, "hgrunt/gr_mgun2.wav", 1, ATTN_NORM );
 				}
 			}
+			else if ( FBitSet( pev->weapons, HGRUNT_M16 ))
+			{
+				ShootM16();
+
+				EMIT_SOUND( ENT(pev), CHAN_WEAPON, "weapons/m16burst.wav", 1, ATTN_NORM );
+			}
 			else
 			{
 				Shotgun( );
@@ -939,7 +987,14 @@ void CHGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 		case HGRUNT_AE_BURST2:
 		case HGRUNT_AE_BURST3:
-			Shoot();
+			if ( pev->weapons & HGRUNT_9MMAR )
+			{
+				Shoot();
+			}
+			else if ( pev->weapons & HGRUNT_M16 )
+			{
+				ShootM16();
+			}
 			break;
 
 		case HGRUNT_AE_KICK:
@@ -1014,6 +1069,11 @@ void CHGrunt :: Spawn()
 		SetBodygroup( GUN_GROUP, GUN_SHOTGUN );
 		m_cClipSize		= 8;
 	}
+	else if (FBitSet( pev->weapons, HGRUNT_M16 ))
+	{
+		SetBodygroup( GUN_GROUP, GUN_M16 );
+		m_cClipSize		= 24;
+	}
 	else
 	{
 		m_cClipSize		= GRUNT_CLIP_SIZE;
@@ -1028,6 +1088,13 @@ void CHGrunt :: Spawn()
 	if (FBitSet( pev->weapons, HGRUNT_SHOTGUN ))
 	{
 		SetBodygroup( HEAD_GROUP, HEAD_SHOTGUN);
+	}
+	else if (FBitSet( pev->weapons, HGRUNT_M16 ))
+	{
+		if (RANDOM_LONG( 0, 1 ))
+			SetBodygroup( HEAD_GROUP, HEAD_M16_A );
+		else
+			SetBodygroup( HEAD_GROUP, HEAD_M16_B );
 	}
 	else if (FBitSet( pev->weapons, HGRUNT_GRENADELAUNCHER ))
 	{
@@ -1065,6 +1132,7 @@ void CHGrunt :: Precache()
 	PRECACHE_SOUND( "weapons/glauncher.wav" );
 
 	PRECACHE_SOUND( "weapons/sbarrel1.wav" );
+	PRECACHE_SOUND( "weapons/m16burst.wav" );
 
 	PRECACHE_SOUND("zombie/claw_miss2.wav");// because we use the basemonster SWIPE animation event
 
@@ -1885,6 +1953,19 @@ void CHGrunt :: SetActivity ( Activity NewActivity )
 				iSequence = LookupSequence( "crouching_mp5" );
 			}
 		}
+		else if (FBitSet( pev->weapons, HGRUNT_M16))
+		{
+			if ( m_fStanding )
+			{
+				// get aimable sequence
+				iSequence = LookupSequence( "standing_m16" );
+			}
+			else
+			{
+				// get crouching shoot
+				iSequence = LookupSequence( "crouching_m16" );
+			}
+		}
 		else
 		{
 			if ( m_fStanding )
@@ -2213,6 +2294,7 @@ Schedule_t *CHGrunt :: GetSchedule( void )
 			}
 		}
 	}
+
 	
 	// no special cases here, call the base class
 	return CSquadMonster :: GetSchedule();
