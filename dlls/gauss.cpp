@@ -440,11 +440,11 @@ void CGauss::Fire( Vector vecOrigSrc, Vector vecDir, float flDamage )
 		{
 			m_pPlayer->pev->effects |= EF_MUZZLEFLASH;
 			fFirstBeam = 0;
-			nTotal += 26;
+			// nTotal += 26;
 		}
 		else
 		{
-			nTotal += 26;
+			// nTotal += 26;
 		}
 
 		if (pEntity->pev->takedamage)
@@ -479,9 +479,9 @@ void CGauss::Fire( Vector vecOrigSrc, Vector vecDir, float flDamage )
 				// explode a bit
 				m_pPlayer->RadiusDamage( tr.vecEndPos, pev, m_pPlayer->pev, flDamage * n, CLASS_NONE, DMG_BLAST );
 
-				nTotal += 13;
+				// nTotal += 13;
 
-				nTotal += 21;
+				// nTotal += 21;
 
 				// lose energy
 				if (n == 0) n = 0.1;
@@ -489,7 +489,7 @@ void CGauss::Fire( Vector vecOrigSrc, Vector vecDir, float flDamage )
 			}
 			else
 			{
-				nTotal += 13;
+				// nTotal += 13;
 
 				// limit it to one hole punch
 				if (fHasPunched)
