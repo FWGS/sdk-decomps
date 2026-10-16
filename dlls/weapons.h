@@ -77,6 +77,9 @@ public:
 #define WEAPON_TRIPMINE			13
 #define	WEAPON_SATCHEL			14
 #define	WEAPON_SNARK			15
+#define WEAPON_PLASMA			16
+#define WEAPON_M16				17
+#define WEAPON_VULCAN			18
 
 #define WEAPON_ALLWEAPONS		(~(1<<WEAPON_SUIT))
 
@@ -103,6 +106,9 @@ public:
 #define SNARK_WEIGHT		5
 #define SATCHEL_WEIGHT		-10
 #define TRIPMINE_WEIGHT		-10
+#define PLASMA_WEIGHT		15
+#define M16_WEIGHT			20
+#define VULCAN_WEIGHT		15
 
 
 // weapon clip/carry ammo capacities
@@ -118,6 +124,8 @@ public:
 #define SNARK_MAX_CARRY			15
 #define HORNET_MAX_CARRY		8
 #define M203_GRENADE_MAX_CARRY	10
+#define _768MM_MAX_CARRY		250
+#define PLASMA_MAX_CARRY		240
 
 // the maximum amount of ammo each weapon's clip can hold
 #define WEAPON_NOCLIP			-1
@@ -137,6 +145,9 @@ public:
 #define SATCHEL_MAX_CLIP		WEAPON_NOCLIP
 #define TRIPMINE_MAX_CLIP		WEAPON_NOCLIP
 #define SNARK_MAX_CLIP			WEAPON_NOCLIP
+#define PLASMA_MAX_CLIP			60
+#define M16_MAX_CLIP			50
+#define VULCAN_MAX_CLIP			WEAPON_NOCLIP
 
 
 // the default amount of ammo that comes with each gun when it spawns
@@ -155,6 +166,9 @@ public:
 #define TRIPMINE_DEFAULT_GIVE		1
 #define SNARK_DEFAULT_GIVE			5
 #define HIVEHAND_DEFAULT_GIVE		8
+#define PLASMA_DEFAULT_GIVE			60
+#define M16_DEFAULT_GIVE			50
+#define VULCAN_DEFAULT_GIVE			100
 
 // The amount of ammo given to a player by an ammo item.
 #define AMMO_URANIUMBOX_GIVE	20
@@ -168,6 +182,8 @@ public:
 #define AMMO_RPGCLIP_GIVE		RPG_MAX_CLIP
 #define AMMO_URANIUMBOX_GIVE	20
 #define AMMO_SNARKBOX_GIVE		5
+#define AMMO_768MMBOX_GIVE		100
+#define AMMO_PLASMACELL_GIVE	PLASMA_MAX_CLIP
 
 // bullet types
 typedef	enum
