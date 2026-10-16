@@ -3652,6 +3652,11 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 		GiveNamedItem( "ammo_ARgrenades" );
 		GiveNamedItem( "weapon_handgrenade" );
 		GiveNamedItem( "weapon_tripmine" );
+		GiveNamedItem( "weapon_plasma" );
+		GiveNamedItem( "ammo_plasma_cell" );
+		GiveNamedItem( "weapon_vulcan" );
+		GiveNamedItem( "weapon_m16" );
+		GiveNamedItem( "ammo_768mmbox" );
 #ifndef OEM_BUILD
 		GiveNamedItem( "weapon_357" );
 		GiveNamedItem( "ammo_357" );
