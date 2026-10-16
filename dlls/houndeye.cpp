@@ -287,7 +287,7 @@ void CHoundeye :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 		case HOUND_AE_HOPBACK:
 			{
-				float flGravity = g_psv_gravity->value;
+				float flGravity = CVAR_GET_FLOAT( "sv_gravity" );
 
 				pev->flags &= ~FL_ONGROUND;
 

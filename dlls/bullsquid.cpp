@@ -605,7 +605,7 @@ void CBullsquid :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 		case BSQUID_AE_HOP:
 		{
-			float flGravity = g_psv_gravity->value;
+			float flGravity = CVAR_GET_FLOAT( "sv_gravity" );
 
 			// throw the squid up into the air on this frame.
 			if ( FBitSet ( pev->flags, FL_ONGROUND ) )
