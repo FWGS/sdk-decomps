@@ -206,4 +206,18 @@ public:
 	Vector  m_firePosition;
 };
 
+// Placeholder, re/orig only (not for the port): retail's effects.h had
+// declarations we haven't identified, about five steps of VC 4.0's
+// symbol-table phase (a prototype costs 1 + its parameter count, so maybe
+// one four-parameter prototype). Five dummy externs stand in for them; with
+// them the operand orders of apache, effects, egon, gargantua, ichthyosaur,
+// islave, osprey, tripmine and turret come out as in retail (VC 4.0
+// functions not matching in a standalone compile: 61 -> 41). Never defined
+// or used.
+extern int __effects_h_unknown1;
+extern int __effects_h_unknown2;
+extern int __effects_h_unknown3;
+extern int __effects_h_unknown4;
+extern int __effects_h_unknown5;
+
 #endif		//EFFECTS_H
