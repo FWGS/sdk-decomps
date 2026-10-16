@@ -163,6 +163,7 @@ private:
 	globalentity_t	*Find( string_t globalname );
 	globalentity_t	*m_pList;
 	int				m_listCount;
+	int				allied;		// Sweet Half-Life: gpGlobals->allied, saved
 };
 
 extern CGlobalState gGlobalState;

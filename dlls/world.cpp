@@ -358,6 +358,7 @@ GLOBALESTATE CGlobalState :: EntityGetState( string_t globalname )
 TYPEDESCRIPTION	CGlobalState::m_SaveData[] = 
 {
 	DEFINE_FIELD( CGlobalState, m_listCount, FIELD_INTEGER ),
+	DEFINE_FIELD( CGlobalState, allied, FIELD_CHARACTER ),	// Sweet Half-Life
 };
 
 // Global Savedata for Delay
@@ -374,6 +375,7 @@ int CGlobalState::Save( CSave &save )
 	int i;
 	globalentity_t *pEntity;
 
+	allied = gpGlobals->allied;	// Sweet Half-Life: save the allied grunts' flag
 	if ( !save.WriteFields( "GLOBAL", this, m_SaveData, ARRAYSIZE(m_SaveData) ) )
 		return 0;
 	
@@ -408,6 +410,7 @@ int CGlobalState::Restore( CRestore &restore )
 			return 0;
 		EntityAdd( MAKE_STRING(tmpEntity.name), MAKE_STRING(tmpEntity.levelName), tmpEntity.state );
 	}
+	gpGlobals->allied = allied;	// Sweet Half-Life
 	return 1;
 }
 
