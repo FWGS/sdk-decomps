@@ -222,19 +222,7 @@ void CBarney :: StartTask( Task_t *pTask )
 
 void CBarney :: RunTask( Task_t *pTask )
 {
-	switch ( pTask->iTask )
-	{
-	case TASK_RANGE_ATTACK1:
-		if (m_hEnemy != NULL && (m_hEnemy->IsPlayer()))
-		{
-			pev->framerate = 1.5;
-		}
-		CTalkMonster::RunTask( pTask );
-		break;
-	default:
-		CTalkMonster::RunTask( pTask );
-		break;
-	}
+	CTalkMonster::RunTask( pTask );
 }
 
 
