@@ -266,7 +266,7 @@ class CXenHealth : public CItem
 {
 	void Spawn( void );
 	void Precache( void );
-	BOOL MyTouch( CBasePlayer *pPlayer );
+	BOOL EXPORT MyTouch( CBasePlayer *pPlayer );
 	void EXPORT MyAnimate( void );
 
 	int m_iSpriteTexture;
