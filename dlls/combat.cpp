@@ -36,6 +36,14 @@ extern DLL_GLOBAL int			g_iSkillLevel;
 extern Vector VecBModelOrigin( entvars_t* pevBModel );
 extern entvars_t *g_pevLastInflictor;
 
+// Placeholder, re/orig only (not for the port): retail's combat.cpp had one
+// declaration we haven't identified somewhere before SpawnRandomGibs (VC 4.0's
+// symbol-table phase: one more step anywhere from here to there, or three or
+// four, gives retail's operand order in SpawnRandomGibs and FireBullets, and
+// FireBullets its retail size, 3 bytes shorter; nothing else in combat.obj
+// moves). One dummy extern stands in for it. Never defined or used.
+extern int __combat_cpp_unknown1;
+
 #define GERMAN_GIB_COUNT		4
 #define	HUMAN_GIB_COUNT			6
 #define ALIEN_GIB_COUNT			4
