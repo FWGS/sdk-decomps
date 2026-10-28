@@ -57,7 +57,7 @@ enum
 //=========================================================
 #define bits_COND_RACE_NOFIRE	( bits_COND_SPECIAL1 )
 
-int iRaceMuzzleFlash;	// never set (sic)
+int __shl_unknown_race_1; int iRaceMuzzleFlash;	// never set (sic); the first is a placeholder for an unreferenced global retail's .bss has before it (PLAN.md)
 
 //=========================================================
 // Monster's Anim Events Go Here
