@@ -184,10 +184,10 @@ public:
 	void TractorBeam( void );
 	void Sparks( Vector vecSrc, int iLevel );
 	Schedule_t *ChooseAttack( void );
-	BOOL CanMissile( void ) { return (m_iMissileLHP > 0 || m_iMissileRHP > 0) && !m_bProtect; }
-	BOOL CanLaser( void ) { return m_iLaserLHP > 0 || m_iLaserRHP > 0; }
-	BOOL CanBeam( void ) { return m_iBeamHP > 0; }
-	BOOL CanTractor( void ) { return TRUE; }
+	BOOL CanMissile( void );
+	BOOL CanLaser( void );
+	BOOL CanBeam( void );
+	BOOL CanTractor( void );
 
 	CBeam *m_pBeam[7];
 	CBeam *m_pTractor[4];
@@ -1750,4 +1750,24 @@ Schedule_t *CProbeBoss :: ChooseAttack( void )
 	}
 
 	return pSchedule;
+}
+
+BOOL CProbeBoss :: CanMissile( void )
+{
+	return (m_iMissileLHP > 0 || m_iMissileRHP > 0) && !m_bProtect;
+}
+
+BOOL CProbeBoss :: CanLaser( void )
+{
+	return m_iLaserLHP > 0 || m_iLaserRHP > 0;
+}
+
+BOOL CProbeBoss :: CanBeam( void )
+{
+	return m_iBeamHP > 0;
+}
+
+BOOL CProbeBoss :: CanTractor( void )
+{
+	return TRUE;
 }
