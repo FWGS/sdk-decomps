@@ -1608,6 +1608,7 @@ void CBasePlayer::AddPoints( int score, BOOL bAllowNegativeScore )
 }
 
 
+extern int __shl_unknown_player_1_1;	// placeholder: 1 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
 void CBasePlayer::AddPointsToTeam( int score, BOOL bAllowNegativeScore )
 {
 	int index = entindex();
@@ -1803,6 +1804,15 @@ switch (chTextureType)
 
 // Play left or right footstep based on material player is on or in
 
+extern int __shl_unknown_player_2_1;	// placeholder: 9 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_player_2_2;
+extern int __shl_unknown_player_2_3;
+extern int __shl_unknown_player_2_4;
+extern int __shl_unknown_player_2_5;
+extern int __shl_unknown_player_2_6;
+extern int __shl_unknown_player_2_7;
+extern int __shl_unknown_player_2_8;
+extern int __shl_unknown_player_2_9;
 void CBasePlayer :: UpdateStepSound( void )
 {
 	int	fWalking;
@@ -2398,6 +2408,13 @@ Play suit update if it's time
 #define SUITUPDATETIME	3.5
 #define SUITFIRSTUPDATETIME 0.1
 
+extern int __shl_unknown_player_3_1;	// placeholder: 7 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_player_3_2;
+extern int __shl_unknown_player_3_3;
+extern int __shl_unknown_player_3_4;
+extern int __shl_unknown_player_3_5;
+extern int __shl_unknown_player_3_6;
+extern int __shl_unknown_player_3_7;
 void CBasePlayer::CheckSuitUpdate()
 {
 	int i;

@@ -374,6 +374,15 @@ float	UTIL_AngleMod(float a)
 	return a;
 }
 
+extern int __shl_unknown_util_1_1;	// placeholder: 9 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_util_1_2;
+extern int __shl_unknown_util_1_3;
+extern int __shl_unknown_util_1_4;
+extern int __shl_unknown_util_1_5;
+extern int __shl_unknown_util_1_6;
+extern int __shl_unknown_util_1_7;
+extern int __shl_unknown_util_1_8;
+extern int __shl_unknown_util_1_9;
 float UTIL_AngleDiff( float destAngle, float srcAngle )
 {
 	float delta;
@@ -409,6 +418,15 @@ void UTIL_MoveToOrigin( edict_t *pent, const Vector &vecGoal, float flDist, int 
 }
 
 
+extern int __shl_unknown_util_2_1;	// placeholder: 9 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_util_2_2;
+extern int __shl_unknown_util_2_3;
+extern int __shl_unknown_util_2_4;
+extern int __shl_unknown_util_2_5;
+extern int __shl_unknown_util_2_6;
+extern int __shl_unknown_util_2_7;
+extern int __shl_unknown_util_2_8;
+extern int __shl_unknown_util_2_9;
 int UTIL_EntitiesInBox( CBaseEntity **pList, int listMax, const Vector &mins, const Vector &maxs, int flagMask )
 {
 	edict_t		*pEdict = g_engfuncs.pfnPEntityOfEntIndex( 1 );
@@ -646,6 +664,7 @@ void UTIL_EmitAmbientSound( edict_t *entity, const Vector &vecOrigin, const char
 		EMIT_AMBIENT_SOUND(entity, rgfl, samp, vol, attenuation, fFlags, pitch);
 }
 
+extern int __shl_unknown_util_3_1;	// placeholder: 1 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
 static unsigned short FixedUnsigned16( float value, float scale )
 {
 	int output;
@@ -1068,6 +1087,22 @@ void UTIL_ParticleEffect( const Vector &vecOrigin, const Vector &vecDirection, U
 }
 
 
+extern int __shl_unknown_util_4_1;	// placeholder: 16 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_util_4_2;
+extern int __shl_unknown_util_4_3;
+extern int __shl_unknown_util_4_4;
+extern int __shl_unknown_util_4_5;
+extern int __shl_unknown_util_4_6;
+extern int __shl_unknown_util_4_7;
+extern int __shl_unknown_util_4_8;
+extern int __shl_unknown_util_4_9;
+extern int __shl_unknown_util_4_10;
+extern int __shl_unknown_util_4_11;
+extern int __shl_unknown_util_4_12;
+extern int __shl_unknown_util_4_13;
+extern int __shl_unknown_util_4_14;
+extern int __shl_unknown_util_4_15;
+extern int __shl_unknown_util_4_16;
 float UTIL_Approach( float target, float value, float speed )
 {
 	float delta = target - value;
@@ -2435,6 +2470,7 @@ int CRestore::ReadEntVars( const char *pname, entvars_t *pev )
 }
 
 
+extern int __shl_unknown_util_5_1;	// placeholder: 1 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
 int CRestore::ReadFields( const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount )
 {
 	unsigned short	i, token;

@@ -1795,6 +1795,17 @@ BOOL CBaseMonster :: FTriangulate ( const Vector &vecStart , const Vector &vecEn
 //=========================================================
 #define DIST_TO_CHECK	200
 
+extern int __shl_unknown_monsters_1_1;	// placeholder: 11 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_monsters_1_2;
+extern int __shl_unknown_monsters_1_3;
+extern int __shl_unknown_monsters_1_4;
+extern int __shl_unknown_monsters_1_5;
+extern int __shl_unknown_monsters_1_6;
+extern int __shl_unknown_monsters_1_7;
+extern int __shl_unknown_monsters_1_8;
+extern int __shl_unknown_monsters_1_9;
+extern int __shl_unknown_monsters_1_10;
+extern int __shl_unknown_monsters_1_11;
 void CBaseMonster :: Move ( float flInterval ) 
 {
 	float		flWaypointDist;
@@ -2258,6 +2269,9 @@ int CBaseMonster::IRelationship ( CBaseEntity *pTarget )
 
 //float CGraph::PathLength( int iStart, int iDest, int iHull, int afCapMask )
 
+extern int __shl_unknown_monsters_2_1;	// placeholder: 3 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_monsters_2_2;
+extern int __shl_unknown_monsters_2_3;
 BOOL CBaseMonster :: FindCover ( Vector vecThreat, Vector vecViewOffset, float flMinDist, float flMaxDist )
 {
 	int i;
@@ -2555,6 +2569,16 @@ float	CBaseMonster::FlYawDiff ( void )
 //=========================================================
 // Changeyaw - turns a monster towards its ideal_yaw
 //=========================================================
+extern int __shl_unknown_monsters_3_1;	// placeholder: 10 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_monsters_3_2;
+extern int __shl_unknown_monsters_3_3;
+extern int __shl_unknown_monsters_3_4;
+extern int __shl_unknown_monsters_3_5;
+extern int __shl_unknown_monsters_3_6;
+extern int __shl_unknown_monsters_3_7;
+extern int __shl_unknown_monsters_3_8;
+extern int __shl_unknown_monsters_3_9;
+extern int __shl_unknown_monsters_3_10;
 float CBaseMonster::ChangeYaw ( int yawSpeed )
 {
 	float		ideal, current, move, speed;

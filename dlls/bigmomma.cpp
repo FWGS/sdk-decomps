@@ -310,6 +310,8 @@ private:
 	float	m_mortarTime;
 	float	m_painSoundTime;
 	int		m_crabCount;
+static int __shl_unknown_bigmomma_1_1;	// placeholder: 2 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+static int __shl_unknown_bigmomma_1_2;
 };
 LINK_ENTITY_TO_CLASS( monster_bigmomma, CBigMomma );
 

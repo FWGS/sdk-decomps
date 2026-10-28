@@ -89,6 +89,15 @@ TYPEDESCRIPTION	CXenPLight::m_SaveData[] =
 
 IMPLEMENT_SAVERESTORE( CXenPLight, CActAnimating );
 
+extern int __shl_unknown_xen_1_1;	// placeholder: 9 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_xen_1_2;
+extern int __shl_unknown_xen_1_3;
+extern int __shl_unknown_xen_1_4;
+extern int __shl_unknown_xen_1_5;
+extern int __shl_unknown_xen_1_6;
+extern int __shl_unknown_xen_1_7;
+extern int __shl_unknown_xen_1_8;
+extern int __shl_unknown_xen_1_9;
 void CXenPLight :: Spawn( void )
 {
 	Precache();

@@ -25,6 +25,7 @@
 #include	"weapons.h"
 #include	"soundent.h"
 #include	"hornet.h"
+extern int __shl_unknown_agrunt_1_1;	// placeholder: 1 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
 
 //=========================================================
 // monster-specific schedule types

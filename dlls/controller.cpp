@@ -586,6 +586,9 @@ Vector Intersect( Vector vecSrc, Vector vecDst, Vector vecMove, float flSpeed )
 }
 
 
+extern int __shl_unknown_controller_1_1;	// placeholder: 3 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_controller_1_2;
+extern int __shl_unknown_controller_1_3;
 int CController::LookupFloat( )
 {
 	if (m_velocity.Length( ) < 32.0)
@@ -1112,6 +1115,19 @@ int CController :: CheckLocalMove ( const Vector &vecStart, const Vector &vecEnd
 }
 
 
+extern int __shl_unknown_controller_2_1;	// placeholder: 13 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_controller_2_2;
+extern int __shl_unknown_controller_2_3;
+extern int __shl_unknown_controller_2_4;
+extern int __shl_unknown_controller_2_5;
+extern int __shl_unknown_controller_2_6;
+extern int __shl_unknown_controller_2_7;
+extern int __shl_unknown_controller_2_8;
+extern int __shl_unknown_controller_2_9;
+extern int __shl_unknown_controller_2_10;
+extern int __shl_unknown_controller_2_11;
+extern int __shl_unknown_controller_2_12;
+extern int __shl_unknown_controller_2_13;
 void CController::MoveExecute( CBaseEntity *pTargetEnt, const Vector &vecDir, float flInterval )
 {
 	if ( m_IdealActivity != m_movementActivity )

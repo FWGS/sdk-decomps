@@ -25,6 +25,7 @@
 #include	"animation.h"
 #include	"weapons.h"
 #include	"soundent.h"
+extern int __shl_unknown_hassault_1_1;	// placeholder: 1 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
 
 //=========================================================
 // Monster's Anim Events Go Here

@@ -21,6 +21,9 @@
 #include "weapons.h"
 #include "nodes.h"
 #include "effects.h"
+extern int __shl_unknown_nihilanth_1_1;	// placeholder: 3 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_nihilanth_1_2;
+extern int __shl_unknown_nihilanth_1_3;
 
 #define N_SCALE		15
 #define N_SPHERES	20

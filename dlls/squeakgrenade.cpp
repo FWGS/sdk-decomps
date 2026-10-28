@@ -23,6 +23,11 @@
 #include "player.h"
 #include "soundent.h"
 #include "gamerules.h"
+extern int __shl_unknown_squeakgrenade_1_1;	// placeholder: 5 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_squeakgrenade_1_2;
+extern int __shl_unknown_squeakgrenade_1_3;
+extern int __shl_unknown_squeakgrenade_1_4;
+extern int __shl_unknown_squeakgrenade_1_5;
 
 enum w_squeak_e {
 	WSQUEAK_IDLE1 = 0,

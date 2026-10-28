@@ -628,6 +628,11 @@ void CIchthyosaur::StartTask(Task_t *pTask)
 	}
 }
 
+extern int __shl_unknown_ichthyosaur_1_1;	// placeholder: 5 unknown declaration(s), for VC 4.0's tie order (PLAN.md)
+extern int __shl_unknown_ichthyosaur_1_2;
+extern int __shl_unknown_ichthyosaur_1_3;
+extern int __shl_unknown_ichthyosaur_1_4;
+extern int __shl_unknown_ichthyosaur_1_5;
 void CIchthyosaur :: RunTask ( Task_t *pTask )
 {
 	switch ( pTask->iTask )
