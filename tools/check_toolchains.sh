@@ -18,13 +18,14 @@ digest() {
 }
 
 # tree, expected digest (VC98 or BIN, INCLUDE, LIB, and nativecrt), needed by the six mods (yes/no):
-# vc6sp4, vc6sp5, vc6sp5pp and vc5/rtm are Counter-Strike's
+# vc6sp4, vc6sp5, vc6sp5pp and vc5/rtm are Counter-Strike's, vc4/40 is Sweet
+# Half-Life's. vc4/40 only compiles (VC6's LINK links), so it has no nativecrt.
 while read -r tree want need; do
 	if [ ! -d "$tc/$tree" ]; then
 		if [ "$need" = yes ]; then echo "$tree: missing (needed)"; rc=1; else echo "$tree: not present (optional)"; fi
 		continue
 	fi
-	if [ ! -d "$tc/$tree/nativecrt" ]; then
+	if [ ! -d "$tc/$tree/nativecrt" ] && [ "$tree" != vc4/40 ]; then
 		case "$tree" in vc5/*) echo "$tree: no nativecrt (run make_vc5_nativecrt.sh)" ;;
 		*) echo "$tree: no nativecrt (run make_vc6_nativecrt.sh)" ;; esac
 		rc=1
@@ -45,6 +46,7 @@ vc6sp4 f2461043c1ec4f62fd775bd81911ca8a6e69d240ed834b79002f9869794d00ff yes
 vc6sp5 a9c0ecd8b48d124d592c58e979fee23a03033d1f7abedc2f7a07d0a6766a30ac yes
 vc6sp5pp 6a9e4308740d03c55a4b751c6f184a892cc2d3e78d16a532d35dfb9c15b627b8 yes
 vc5/rtm a129b7cd4bba11a6c3fced02f684c00f5267fc5579c7599adcfb5956746c9699 yes
+vc4/40 8f460b76f5e9df52f776f1e3d17c5e13a566338ba5d360739815e9b208f3dbb6 yes
 EOF
 
 p=$tc/wineprefix
