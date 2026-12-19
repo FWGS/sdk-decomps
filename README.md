@@ -1,11 +1,12 @@
 # Half-Life mods, rebuilt byte for byte
 
-This repository holds C++ source for the game DLLs of nine Half-Life mods,
+This repository holds C++ source for the game DLLs of ten Half-Life mods,
 reconstructed from the shipped binaries. Each tree compiles with the original
-compiler back into the retail files: Visual C++ 6.0 for eight mods, and for
-Counter-Strike, from its first beta in 1999 to version 1.5 in 2002, the five
-compilers it went through. Of the 56 distinct DLLs, 53 rebuild identical to
-the retail ones, byte for byte. That includes the headers, time stamps,
+compiler back into the retail files: Visual C++ 6.0 for eight mods, Visual
+C++ 4.0 and 6.0 together for Sweet Half-Life, and for Counter-Strike, from
+its first beta in 1999 to version 1.5 in 2002, the five compilers it went
+through. Of the 57 distinct DLLs, 53 rebuild identical to the retail ones,
+byte for byte. That includes the headers, time stamps,
 debug record and padding, so the SHA-256 matches.
 
 Each mod lives on its own branch; Survive in Catacombs and its sequel share
@@ -29,7 +30,10 @@ hashes. Survive in Catacombs 1 and 2 on 2026-11-19 too: all four DLLs
 from a fresh clone of the repository, following
 [their rebuild page](docs/rebuild/survive-in-catacombs.md) as written.
 Gunman Chronicles on 2026-11-26, when its client became identical: both
-DLLs from a fresh clone of its branch.
+DLLs from a fresh clone of its branch. Sweet Half-Life on 2026-12-20: its
+server from a fresh clone of the repository, following
+[its rebuild page](docs/rebuild/sweet-half-life.md) as written, into a new
+toolchain folder; no build tool changed for it.
 
 | Mod | Branch | Server DLL | Client DLL | Details |
 |---|---|---|---|---|
@@ -41,6 +45,7 @@ DLLs from a fresh clone of its branch.
 | Counter-Strike, Beta 1.0 to 1.5 (27 tags) | [`counter-strike`](../../tree/counter-strike) | `mp.dll`: **all 23 identical** | `client.dll`: **15 of 17 identical**; 1.4 and 1.5 not | [docs/counter-strike.md](docs/counter-strike.md) |
 | Scientist Slaughterhouse 1.0 | [`scientist-slaughterhouse`](../../tree/scientist-slaughterhouse) | `hl.dll`: **identical** | `client.dll`: **identical** | [docs/scientist-slaughterhouse.md](docs/scientist-slaughterhouse.md) |
 | Survive in Catacombs 1 and 2 (one tree) | [`sic`](../../tree/sic) | `sic.dll`, `bloodbath.dll`: **both identical** | `client.dll`: **both identical** | [docs/survive-in-catacombs.md](docs/survive-in-catacombs.md) |
+| Sweet Half-Life 1.0 | [`sweet-half-life`](../../tree/sweet-half-life) | `hl.dll`: 1 of 1,364,022 bytes differs | none (Half-Life's own client) | [docs/sweet-half-life.md](docs/sweet-half-life.md) |
 
 SHA-256 of the retail files of the first five mods, Scientist
 Slaughterhouse and Survive in Catacombs, which the identical builds
@@ -64,7 +69,7 @@ reproduce (Counter-Strike's 40 are in [its page](docs/counter-strike.md#status))
 | Survive in Catacombs 2 `bloodbath.dll` | `673f7e4ef7c75fdf551c87470f6e4f8a5a66f16fe98bfb44ca6436d14c88ba57` |
 | Survive in Catacombs 2 `client.dll` | `76cc187b538b7fa0ae6bea5842e1484369fb64c6d7184851fb77de96cedbe21a` |
 
-What the three remaining DLLs still lack:
+What the four remaining DLLs still lack:
 
 - **Wanted! `wanted.dll`:** every function but one is identical at retail's
   address. In `CBot::Wander` the compiler emits one floating-point multiply
@@ -75,6 +80,11 @@ What the three remaining DLLs still lack:
   compared. 18 functions differ from retail in the order of their
   instructions only, and no compiler tried gives that order, so the files
   are not identical. The work on them stopped there.
+- **Sweet Half-Life `hl.dll`:** one byte of padding after the debug
+  directory, which LINK doesn't write: it held 0x8b on the original
+  machine and is 0 under Wine. Everything else, code, headers, time stamps
+  and debug record, is retail's (SHA-256 of retail
+  `9d17a88e79ddfdc5dbf77f05276c2e9f422a843c43787a4f9f5f39cde3315805`).
 
 One identical DLL comes with a caveat. Gunman Chronicles' `client.dll`
 matches with the help of 57 placeholder functions and one unused enum.
@@ -105,7 +115,9 @@ its RTTI records follows the lengths of the compiler's own paths;
 explains those. Survive in Catacombs' builds need the projects' browse
 information, which changes code, and one tree builds both games;
 [docs/survive-in-catacombs.md](docs/survive-in-catacombs.md) explains
-those.
+those. Sweet Half-Life's server comes from two compilers, and the older,
+Visual C++ 4.0, orders operands by how many declarations a file has seen;
+[docs/sweet-half-life.md](docs/sweet-half-life.md) explains that.
 
 Where the binary doesn't say what the source was, the trees contain a marked
 stand-in. Examples: a function nothing calls, an empty object file, a
@@ -118,7 +130,7 @@ list every stand-in with the evidence for it.
 You need:
 - the Visual C++ discs ([docs/compilers.md](docs/compilers.md)), and for
   Counter-Strike also Visual C++ 5.0 and VC6's Service Pack 5 and Processor
-  Pack;
+  Pack, for Sweet Half-Life Visual C++ 4.0;
 - Wine, libfaketime and Python 3;
 - the retail game files, if you want to compare them yourself.
 
@@ -155,7 +167,7 @@ VC_TOOLCHAINS=/path/to/toolchains tools/release/sic.sh 2 ../sic ../sic2-build
 - [docs/setup.md](docs/setup.md): setting up the compilers under Wine.
 - [docs/reproducing.md](docs/reproducing.md): what a DLL holds besides its code, and how each part is rebuilt.
 - [docs/vc6-notes.md](docs/vc6-notes.md): what we learned about Visual C++ 6.0's compiler and linker while matching.
-- Per mod: [Point of View](docs/point-of-view.md), [T2DEF](docs/t2def.md), [Wanted!](docs/wanted.md), [Gunman Chronicles](docs/gunman-chronicles.md), [They Hunger](docs/they-hunger.md), [Counter-Strike](docs/counter-strike.md), [Scientist Slaughterhouse](docs/scientist-slaughterhouse.md), [Survive in Catacombs 1 and 2](docs/survive-in-catacombs.md).
+- Per mod: [Point of View](docs/point-of-view.md), [T2DEF](docs/t2def.md), [Wanted!](docs/wanted.md), [Gunman Chronicles](docs/gunman-chronicles.md), [They Hunger](docs/they-hunger.md), [Counter-Strike](docs/counter-strike.md), [Scientist Slaughterhouse](docs/scientist-slaughterhouse.md), [Survive in Catacombs 1 and 2](docs/survive-in-catacombs.md), [Sweet Half-Life](docs/sweet-half-life.md).
 
 ## Thanks
 

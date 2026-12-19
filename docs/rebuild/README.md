@@ -9,7 +9,8 @@ the retail builds had. Do these shared steps once, then follow a mod's page:
 [Gunman Chronicles](gunman-chronicles.md) · [They Hunger](they-hunger.md) ·
 [Counter-Strike](counter-strike.md) ·
 [Scientist Slaughterhouse](scientist-slaughterhouse.md) ·
-[Survive in Catacombs 1 and 2](survive-in-catacombs.md)
+[Survive in Catacombs 1 and 2](survive-in-catacombs.md) ·
+[Sweet Half-Life](sweet-half-life.md)
 
 Background (why each step is needed): [setup.md](../setup.md),
 [compilers.md](../compilers.md), [reproducing.md](../reproducing.md).
@@ -42,9 +43,10 @@ Only what your mods need:
 | File | Needed by |
 |---|---|
 | Visual C++ 6.0 Professional CD | all mods |
-| Visual C++ 6.0 Learning Edition CD | T2DEF |
+| Visual C++ 6.0 Learning Edition CD | T2DEF, Sweet Half-Life |
 | Visual Studio 6.0 Service Pack 4 | T2DEF, Counter-Strike |
 | Visual Studio 6.0 Service Pack 5, Processor Pack, Visual C++ 5.0 (VS97 disc 3) | Counter-Strike |
+| Visual C++ 4.0 CD | Sweet Half-Life |
 
 ```sh
 cd "$DL"
@@ -54,6 +56,7 @@ curl -LO https://archive.org/download/X05-86594/2000-08_X05-86594_X05-86829_vs6s
 curl -LO https://archive.org/download/vs6sp5/vs6sp5.exe
 curl -LO https://archive.org/download/vcpp5/vcpp5.exe
 curl -L -o vs97-pro-disc3.iso 'https://archive.org/download/microsoft-visual-studio-97-professional-edition-disc-3/Microsoft%20Visual%20Studio%2097%20Professional%20Edition%20-%20Disc%203.iso'
+curl -LO https://archive.org/download/msvc4x/MSVC40.iso
 sha256sum -c --ignore-missing <<'EOF'
 4e3fa95110e263fe4a42fe151b3f5208d414db72c006beee999a76c6c0ed4261  1999-02_X04-58170_X04-58170_VCP600ENU1.7z
 7ed8ad7ebdbc29e8c1512c6530d267dd48804ac1860344191c99cb7234c3d9c3  1999-02_X04-58202_X04-58202_VCL600ENU1.7z
@@ -61,6 +64,7 @@ d67c8795c59fcbf0d67c468cb747bc28a9f15cb88a532896c1449e1e6da7251a  2000-08_X05-86
 10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604  vs6sp5.exe
 96817df1bb0cb58e5b1d0fbcc5b993a63548182add1fbff66365401203ecfb6c  vcpp5.exe
 99101fb01f564ba9cc50cbcbf862c334cd1be16a2e8c277cb81f9a500cb6413f  vs97-pro-disc3.iso
+961326efbfbd299794e2cbb102e9ff3bfe78ebf91a11b89978095f59e0aea93e  MSVC40.iso
 EOF
 ```
 
@@ -88,7 +92,7 @@ cp -r vcp600/VC98 "$VC_TOOLCHAINS/vc6/"
 cp vcp600/COMMON/MSDEV98/BIN/*.DLL "$VC_TOOLCHAINS/vc6/VC98/BIN/"
 ```
 
-**4.2 `vc6std`** (T2DEF): the Learning Edition's back end.
+**4.2 `vc6std`** (T2DEF, Sweet Half-Life): the Learning Edition's back end.
 
 ```sh
 A=1999-02_X04-58202_X04-58202_VCL600ENU1
@@ -173,11 +177,22 @@ cp -r vs97/DEVSTUDIO/VC/BIN vs97/DEVSTUDIO/VC/INCLUDE vs97/DEVSTUDIO/VC/LIB "$VC
 cp vs97/DEVSTUDIO/SHAREDIDE/BIN/*.* vs97/DEVSTUDIO/VC/REDIST/MSVCP50.DLL "$VC_TOOLCHAINS/vc5/rtm/BIN/"
 ```
 
+**4.7 `vc4/40`** (Sweet Half-Life): Visual C++ 4.0 as on the CD, the files
+directly in `MSDEV/BIN` (not its subfolders), `MSDEV/INCLUDE` and
+`MSDEV/LIB`.
+
+```sh
+7z x -ovc40 "$DL/MSVC40.iso" MSDEV/INCLUDE MSDEV/LIB 'MSDEV/BIN/*.*' -r-
+mkdir -p "$VC_TOOLCHAINS/vc4/40"
+cp -r vc40/MSDEV/BIN vc40/MSDEV/INCLUDE vc40/MSDEV/LIB "$VC_TOOLCHAINS/vc4/40/"
+```
+
 ## 5. Let the linkers run on their own C runtime
 
 Wine replaces `msvcrt.dll` with its own, and LINK's output depends on it.
 Each line makes `<tree>/nativecrt`, a copy whose programs load the disc's
-runtime. Run the lines for the trees you made:
+runtime. Run the lines for the trees you made (`vc4/40` needs none: Sweet
+Half-Life links with `vc6`'s LINK):
 
 ```sh
 cd "$WORK/unpack"

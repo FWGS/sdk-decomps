@@ -9,7 +9,9 @@ Pack 4, with Service Pack 5, and with Service Pack 5 and the Processor Pack;
 [Counter-Strike](#counter-strike) has them. Survive in Catacombs 1 and 2's
 four DLLs (2004) were built with VC6 Professional as first released, like
 four of the first five mods and Scientist Slaughterhouse
-([Survive in Catacombs](#survive-in-catacombs)).
+([Survive in Catacombs](#survive-in-catacombs)). Sweet Half-Life's server
+(2001) mixes two compilers, Visual C++ 4.0 for most of its files and VC6's
+Standard edition for the rest ([Sweet Half-Life](#sweet-half-life)).
 This page says which variant
 built which DLL, how that is known, where each variant comes from, and which
 files of it matter. [setup.md](setup.md) turns the discs into the toolchain
@@ -210,6 +212,41 @@ Evidence for the runtimes (LINK's `qsort`, [above](#the-runtime-link-ran-on)):
   between the games, which fits a new machine, but which runtime it had is
   not known. The compiles don't depend on the runtime.
 
+## Sweet Half-Life
+
+Sweet Half-Life's `hl.dll` was compiled by two compilers, both without
+optimisation, and linked by VC6:
+
+| Part | Compiler | Rich header | Tree |
+|---|---|---|---|
+| 96 objects: 94 SDK files, SHL's `hassault.cpp` and the empty `tempmonster.cpp` | Visual C++ 4.0, `CL` 10.00.5270 | unmarked (VC 4.0 writes no `@comp.id`) | `vc4/40` |
+| 15 objects: `client`, `game`, `gamerules`, `ggrenade`, `hl_wpn_glock` and ten of SHL's files | VC6 as first released with the Standard edition's back end (`C2.DLL` 11.99.8168) | Utc12 C++ Standard (product ID 0x16), 8168 ×15 | `vc6std` |
+| the C runtime and the link | VC6's `LIBCMT.LIB` and `LINK` 6.00.8168, on the CD's `MSVCRT.DLL` | C 8168 ×124, C++ 8168 ×8, MASM 6.13 ×40, Linker 6.00 8168 | `vc6` |
+
+How the old compiler is known:
+- **Its code** isn't VC6's or VC5's, with or without optimisation: every
+  function saves `ebx`, `esi` and `edi`, ends with a jump to one epilogue,
+  uses only near conditional jumps and keeps switch tables inside the
+  function; every `fdiv` has the Pentium FDIV check (`/QIfdiv`, on by
+  default in VC 4.0); `x*13` is a chain of `lea`. VC5's `/Od` (RTM and SP3)
+  has VC6's shape and matches none of the old objects.
+- **`_MSC_VER < 1200`**: `cbase.h` declares the placement
+  `operator delete( void *, entvars_t * )` only for VC6 and later, and with
+  it and `/GX` VC6 puts an exception frame in every `GetClassPtr`. The old
+  objects have exception frames, but none in `GetClassPtr`.
+- **Measured**: SDK 2.0's `mp.dsp`, compiled `/Od` with each candidate and
+  linked by VC6, matches this share of the reference code exactly, and
+  covers this share of retail's `.text`: VC 4.0 71.2% and 39.1%, VC 4.1
+  57.2% and 31.3%, VC 4.2 55.8% and 30.6%, VC5 SP3 16.5% and 7.9%. VC 4.0 is
+  the best for every object, and the reconstruction rebuilds every one of
+  the 3,859 old-compiler functions with it. VC 4.0 has no `bool`.
+
+The VC6 part is unoptimised code although `hl.dsp` says `/O2`: the
+Standard edition's back end ignores optimisation options, and its Rich
+header entries say Standard. VC6 RTM's Professional back end gives the same
+code but the product ID 0x0b; the Learning Edition's `C2.DLL` (tree
+`vc6std`) gives 0x16.
+
 ## Counter-Strike
 
 Counter-Strike's game DLLs went through five compilers in three years. The
@@ -324,7 +361,8 @@ Three discs from the Internet Archive. Both editions of VC6 as first
 released are on two CDs of February 1999; Service Pack 4 is on a disc of
 August 2000. Counter-Strike needs three more downloads: Service Pack 5 and
 the Processor Pack (2001), and the Visual C++ 5.0 disc of Visual Studio 97
-Professional (1997). [setup.md](setup.md) has the steps.
+Professional (1997). Sweet Half-Life needs the Visual C++ 4.0 CD (1996).
+[setup.md](setup.md) has the steps.
 
 | Disc | archive.org item, file | SHA-256 of the file | SHA-1 (archive.org) |
 |---|---|---|---|
@@ -334,6 +372,7 @@ Professional (1997). [setup.md](setup.md) has the steps.
 | Visual Studio 6.0 Service Pack 5 (2001), a self-extracting cabinet | [`vs6sp5`](https://archive.org/details/vs6sp5), `vs6sp5.exe` | `10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604` | `6af12fb3e2c7c271be67c9c9833c63b82bb7b9bf` |
 | Visual C++ 6.0 Processor Pack for Service Pack 5, a self-extracting cabinet | [`vcpp5`](https://archive.org/details/vcpp5), `vcpp5.exe` | `96817df1bb0cb58e5b1d0fbcc5b993a63548182add1fbff66365401203ecfb6c` | `d62465c0e3215086f0f4745253402378ad823d54` |
 | Visual Studio 97 Professional, disc 3 (Visual C++ 5.0) | [`microsoft-visual-studio-97-professional-edition-disc-3`](https://archive.org/details/microsoft-visual-studio-97-professional-edition-disc-3), `Microsoft Visual Studio 97 Professional Edition - Disc 3.iso` | `99101fb01f564ba9cc50cbcbf862c334cd1be16a2e8c277cb81f9a500cb6413f` | `a3ade9b0681ffab34f058a7991f6b7aa25d342e1` |
+| Visual C++ 4.0 (volume `MSVC40`, 1996-02-11) | [`msvc4x`](https://archive.org/details/msvc4x), `MSVC40.iso` | `961326efbfbd299794e2cbb102e9ff3bfe78ebf91a11b89978095f59e0aea93e` | `81e139ac41d76740a6ba6d474355b37ed2e46c66` |
 
 What each tree takes from them:
 
@@ -346,6 +385,7 @@ What each tree takes from them:
 | `vc6sp5` | `vc6` with SP5's VC files (`vc98/bin`, `include`, `lib` of its cabinets, English only, so without an `enu/` level), its Professional back end `os/system/msvcep.dll` as `C2.DLL` (12.00.8966) and `VB98/msdis110.dll` as `MSDIS110.DLL`. SP5 is cumulative: it carries every file `vc6sp4` takes from SP4. `nativecrt` uses SP5's `os/system/msvcrt.dll`, which is SP4's file. The Counter-Strike 1.3 server, and `steam_wrap.c` in the 1.4 and 1.5 clients. |
 | `vc6sp5pp` | `vc6sp5` with the files the Processor Pack's `vcpp.inf` puts into `VC98`: `C2.DLL` 13.00.9044 and MASM 6.15 (`ML.EXE`, `ML.ERR`, `H2INC.EXE`, `H2INC.ERR`) in `BIN`; the intrinsic headers, `MALLOC.H` and `FPIEEE.H` in `INCLUDE`. SP5 carries the same `C2.DLL` as `os/system/vcpp.dll`. The Counter-Strike 1.3 client, 1.4 and 1.5. |
 | `vc5/rtm` | The disc's `DEVSTUDIO/VC/BIN`, `INCLUDE` and `LIB` (without `BIN/WIN95` and `BIN/WINNT`), plus `MSPDB50.DLL`, `MSDIS100.DLL`, `RC.EXE`, `RCDLL.DLL` from `DEVSTUDIO/SHAREDIDE/BIN` and `MSVCP50.DLL` from `DEVSTUDIO/VC/REDIST` in `BIN`. `nativecrt` uses `DEVSTUDIO/VC/REDIST/MSVCRT.DLL`. Counter-Strike Betas 1.0 to 4.1. |
+| `vc4/40` | The disc's `MSDEV/BIN` (the files directly in it, not its subfolders), `MSDEV/INCLUDE` and `MSDEV/LIB`. No `nativecrt`: it only compiles. Sweet Half-Life. |
 
 The C runtime DLLs the `nativecrt` copies run on:
 

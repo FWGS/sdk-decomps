@@ -2,7 +2,8 @@
 
 The release scripts in `tools/release/` rebuild each mod's DLLs with the
 compilers that made them, run under Wine on Linux: Visual C++ 6.0 in five
-variants, and for Counter-Strike's early betas Visual C++ 5.0. This page builds the folder those scripts need, from the original
+variants, for Counter-Strike's early betas Visual C++ 5.0, and for most of
+Sweet Half-Life's files Visual C++ 4.0. This page builds the folder those scripts need, from the original
 Microsoft discs, and the Wine prefix to run the compilers in. It ends with a
 first build.
 
@@ -41,7 +42,8 @@ is in that mod's page ([Point of View](point-of-view.md), [T2DEF](t2def.md),
 [Wanted!](wanted.md), [Gunman Chronicles](gunman-chronicles.md),
 [They Hunger](they-hunger.md), [Scientist
 Slaughterhouse](scientist-slaughterhouse.md),
-[Survive in Catacombs](survive-in-catacombs.md)).
+[Survive in Catacombs](survive-in-catacombs.md),
+[Sweet Half-Life](sweet-half-life.md)).
 
 ## The toolchain folder
 
@@ -62,27 +64,31 @@ $VC_TOOLCHAINS/
   vc6sp5pp/     the same with the Processor Pack's back end (13.00.9044)
   vc5/rtm/      Visual C++ 5.0 Professional as on the CD (11.00.7022)
     BIN/ INCLUDE/ LIB/ nativecrt/
+  vc4/40/       Visual C++ 4.0 as on the CD (10.00.5270)
+    BIN/ INCLUDE/ LIB/
   wineprefix/   the Wine prefix (64-bit)
 ```
 
 | Tree | Builds |
 |---|---|
 | `vc6` | Point of View, Wanted!, Gunman Chronicles, They Hunger, Scientist Slaughterhouse and Survive in Catacombs 1 and 2, server and client; Counter-Strike Beta 5.0 (leak) to 7.1 |
-| `vc6std` | the T2DEF server |
+| `vc6std` | the T2DEF server; Sweet Half-Life's 15 VC6 files |
 | `vc6sp4std` | the T2DEF client |
 | `vc6sp4` | Counter-Strike 1.0, 1.0b and 1.1 |
 | `vc6sp5` | the Counter-Strike 1.3 server, and one source of the 1.4 and 1.5 clients |
 | `vc6sp5pp` | the Counter-Strike 1.3 client, 1.4 and 1.5 |
 | `vc5/rtm` | Counter-Strike Betas 1.0 to 4.1 |
+| `vc4/40` | Sweet Half-Life, all but 15 files (`vc6` links it) |
 
 The first five mods need only the first three trees: steps 2.1 to 2.3 and
 the matching lines of step 3. Counter-Strike needs `vc6`, `vc6sp4` and the
 three trees of steps 2.4 to 2.6. Scientist Slaughterhouse and Survive in
-Catacombs need only `vc6`.
+Catacombs need only `vc6`. Sweet Half-Life needs `vc6`, `vc6std` and the
+tree of step 2.7.
 
 The wrapper `tools/vc5.sh` runs Visual C++ 5.0 from `vc5/` and
 `tools/vc4.sh` Visual C++ 4.x from `vc4/`, in the same folder. Only
-`vc5/rtm` is needed; the others are in
+`vc5/rtm` and `vc4/40` are needed; the others are in
 [Older compilers](#older-compilers-optional).
 
 ## 1. Download the discs
@@ -97,6 +103,7 @@ Three disc images from the Internet Archive, one file each:
 | Visual Studio 6.0 Service Pack 5 (2001; Counter-Strike only) | [`vs6sp5`](https://archive.org/details/vs6sp5) | `vs6sp5.exe` | 136,410,832 |
 | Visual C++ 6.0 Processor Pack for Service Pack 5 (Counter-Strike only) | [`vcpp5`](https://archive.org/details/vcpp5) | `vcpp5.exe` | 1,180,896 |
 | Visual Studio 97 Professional, disc 3: Visual C++ 5.0 (Counter-Strike only) | [`microsoft-visual-studio-97-professional-edition-disc-3`](https://archive.org/details/microsoft-visual-studio-97-professional-edition-disc-3) | `Microsoft Visual Studio 97 Professional Edition - Disc 3.iso`; save it as `vs97-pro-disc3.iso` | 655,605,760 |
+| Visual C++ 4.0, CD volume `MSVC40`, 1996-02-11 (Sweet Half-Life only) | [`msvc4x`](https://archive.org/details/msvc4x) | `MSVC40.iso` | 555,663,360 |
 
 Check them:
 
@@ -108,6 +115,7 @@ Check them:
 | `vs6sp5.exe` | `10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604` | `6af12fb3e2c7c271be67c9c9833c63b82bb7b9bf` | `971e5b1791ee90e6f397ec7fae520ba9` |
 | `vcpp5.exe` | `96817df1bb0cb58e5b1d0fbcc5b993a63548182add1fbff66365401203ecfb6c` | `d62465c0e3215086f0f4745253402378ad823d54` | `574e04a0bc863e8e1e8e28606da9d12f` |
 | `vs97-pro-disc3.iso` | `99101fb01f564ba9cc50cbcbf862c334cd1be16a2e8c277cb81f9a500cb6413f` | `a3ade9b0681ffab34f058a7991f6b7aa25d342e1` | `bf71b8fc2d23c5de13734b189dc341cb` |
+| `MSVC40.iso` | `961326efbfbd299794e2cbb102e9ff3bfe78ebf91a11b89978095f59e0aea93e` | `81e139ac41d76740a6ba6d474355b37ed2e46c66` | `772b1bbd7d7ff95399145f02d719587b` |
 
 The SHA-1 and MD5 values are the ones archive.org lists for the files.
 
@@ -313,6 +321,23 @@ cp vs97/DEVSTUDIO/SHAREDIDE/BIN/*.* vs97/DEVSTUDIO/VC/REDIST/MSVCP50.DLL "$VC_TO
 
 `vs97/DEVSTUDIO/VC/REDIST/MSVCRT.DLL` is the disc's C runtime DLL
 (5.00.7022), for step 3.
+
+### 2.7 Visual C++ 4.0: `vc4/40`
+
+The Visual C++ 4.0 CD is a plain ISO image too, and its `MSDEV` folder is
+the product as setup installs it, uncompressed. The tree takes the files
+directly in `MSDEV/BIN` (the driver `CL.EXE`, the front ends `C1.EXE` and
+`C1XX.EXE`, the back end `C2.EXE`, `LINK.EXE`, `MSPDB40.DLL` and the IDE's
+files; its subfolders are not needed), `MSDEV/INCLUDE` and `MSDEV/LIB`.
+
+```sh
+7z x -ovc40 "$DL/MSVC40.iso" MSDEV/INCLUDE MSDEV/LIB 'MSDEV/BIN/*.*' -r-
+mkdir -p "$VC_TOOLCHAINS/vc4/40"
+cp -r vc40/MSDEV/BIN vc40/MSDEV/INCLUDE vc40/MSDEV/LIB "$VC_TOOLCHAINS/vc4/40/"
+```
+
+This tree needs no step 3: Sweet Half-Life only compiles with it, and links
+with `vc6`'s LINK.
 
 ## 3. The `nativecrt` copies
 
@@ -637,6 +662,20 @@ the two archives copied in beforehand and only those two lines skipped, the
 second time with these pages' final commands. They Hunger's page, followed the same
 way each time, gave its two DLLs byte for byte again.
 
+Sweet Half-Life was added on 2026-12-20, with Wine 11.0, libfaketime
+0.9.12, Python 3.14.10 and 7-Zip 26.06. The shared page of
+[rebuild/](rebuild/README.md), with the trees `vc6`, `vc6std` and
+`vc4/40`, was followed as written into a new, empty toolchain folder and a
+new Wine prefix (the three downloads already on disk, so their `curl` lines
+were skipped and the files checked by SHA-256): the three trees came out
+`ok`, `vc4/40` identical file for file to the tree used throughout the
+reconstruction. Then the Sweet Half-Life page, from the fresh clone the
+shared page makes (the mod's archive linked into `$DL`): the server came
+out with the SHA-256 the page gives, one byte from retail (`cmp`). The
+shared page took 35 seconds, the Sweet Half-Life page 42. No build tool
+changed for it (`check_toolchains.sh` learned the tree `vc4/40`), so the
+other mods were not rebuilt.
+
 Not tested:
 - **Other Wine versions.** The T2DEF server and Survive in Catacombs 2's
   two DLLs are linked on Wine's builtin `msvcrt.dll`, and their import
@@ -649,14 +688,14 @@ Not tested:
 ## Older compilers (optional)
 
 `tools/vc5.sh` and `tools/vc4.sh` also run Visual C++ 5.0 with Service
-Pack 3 and Visual C++ 4.x, which were used to identify the compilers of
-other mods. None of the nine mods needs them (Visual C++ 5.0 as on the CD,
-`vc5/rtm`, is step 2.6). Layout and sources, briefly:
+Pack 3 and Visual C++ 4.1 and 4.2, which were used to identify the
+compilers of other mods. None of the mods needs them (Visual C++ 5.0 as on
+the CD, `vc5/rtm`, is step 2.6, and Visual C++ 4.0, `vc4/40`, step 2.7).
+Layout and sources, briefly:
 
 | Tree | Contents | Source (archive.org item / file, SHA-1) |
 |---|---|---|
 | `vc5/sp3/...` | the same with Visual Studio 97 Service Pack 3's English VC files over it (compiler 11.00.7303, linker 5.10.7303), under the upper-case names | `vs97sp3`, `vs97sp3.zip`, `10a818f34b7223d4cbd2c99efb0e52c9efcd3bfc`; `cabextract` unpacks it once the cabinets are also linked under upper-case names |
-| `vc4/40/{BIN,INCLUDE,LIB}` | Visual C++ 4.0 (10.00.5270): `MSDEV\BIN` (top-level files), `MSDEV\INCLUDE`, `MSDEV\LIB` | `msvc4x` / `MSVC40.iso`, `81e139ac41d76740a6ba6d474355b37ed2e46c66` |
 | `vc4/41/...` | Visual C++ 4.1 (10.10.6038), the same folders of `VC41\MSDEV` | `msvc4x` / `VC_FOR_16.iso`, `2e00df7338b39343a13fc9d5ee36ff86fa21fc33` |
 | `vc4/42/...` | Visual C++ 4.2 Professional (10.20.6166), the same folders | `msft-visual-cplusplus-42` / `MSVC42.iso`, `e8b64d5f25d3d58891a62722cfbec371f870823c` |
 

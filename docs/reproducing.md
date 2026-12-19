@@ -162,6 +162,7 @@ numbers are a short history of the build folder.
 | T2DEF | age 15, created 2002-12-10 04:33:33, six days before the final link | **1 + 13 + 1 links.** A full build with LINK's clock frozen at the creation time (age 1). Then 13 relinks at the same time: every object is up to date, so `build_dsp.py` only links (ages 2 to 14). Then the last build session (below). Then the final link at retail's link time (age 15). |
 | Wanted! | age 18, created 2001-04-02 10:56:04, two months before the final link | **1 + 17 links.** After the full build and the last build session, the PDB and DLL are deleted. One link at the creation time starts a fresh `hl.pdb`, then 17 more links follow, the last at retail's link time (with the two-second export stamp below). |
 | They Hunger | age 73, created 2001-03-10 06:25:12, about sixteen days before the final link | **1 + 72 links.** After the full build and the last build sessions, the PDB and DLL are deleted. One link at the creation time starts a fresh `hl.pdb`, then 72 more at retail's link time. |
+| Sweet Half-Life | age 46, created 2001-08-10 22:28:12, thirteen days before the final link | **1 + 44 + 1 links.** A full build with LINK's clock frozen at the creation time, 44 relinks, then the final link with a running clock (the one-second export stamp below). |
 
 What is known and what isn't: retail gives only the creation time, the
 count of links and the time of the last one. The times of the links in
@@ -203,7 +204,15 @@ libfaketime reads its time from a file (`FAKETIME_TIMESTAMP_FILE`, with
 `FAKETIME_NO_CACHE=1`). The file says 13:13:17 when LINK starts, and a
 watcher rewrites it to 13:13:19 as soon as `hl.exp` appears in the output
 folder. Only the two stamps are evidence; "the link took two seconds" is our
-reading of them. In the other nine files both stamps are equal.
+reading of them.
+
+**Sweet Half-Life's export directory is one second early**: 12:12:34, the
+rest 12:12:35. Its release script lets the clock run for the final link,
+starting at 12:12:34 plus a fraction of a second (`faketime -f '@2001-08-23
+12:12:34.800000'`; a leading `@` starts a running clock), and tries a few
+fractions until LINK's own pace puts `hl.exp` before the second changes and
+the image after it. In the other nine files of the first five mods both
+stamps are equal.
 
 ## The Rich header and the object count
 
@@ -697,3 +706,5 @@ lines).
 | Scientist Slaughterhouse server | 1,431 links at the final time between the first and the last; the last session (`flyingobject.h` and `game.h` edited, six sources recompiled once or twice) | only the count and the two end times are known; the session is one history that gives each object retail's `.pch` state |
 | Scientist Slaughterhouse client | 456 relinks that only raise the PDB's age; the session before the full link; an earlier text of `sword.cpp` until the full link (shipped in `tools/release/scientist-slaughterhouse/`) | the PDB's creation, the full link's and the last link's times and the age are retail's; the July `sword.cpp` is a guess that gives its two data contributions of retail's sizes |
 | Scientist Slaughterhouse, both | the compiler at `C:\Microsoft Visual Studio\VC98` and `TMP` at `C:\DOCUME~1\ADMINI~1\LOCALS~1\Temp` | the install root fits the source tree's path (`...\MyProjects\Source Code`), the `TMP` path is a guess (Windows 2000's and XP's for the Administrator); only the lengths reach the image, through the client's RTTI order, and the source's stand-in pads are tuned to them |
+| Sweet Half-Life server | 44 links between the first and the last, at a made-up time; the final link's clock started a fraction of a second after the export stamp's second | only the count, the creation time and the two final stamps are known; the fraction is whatever gives both stamps under Wine |
+| Sweet Half-Life server | zero for the padding byte at 0x100f015f | retail's 0x8b is leftover memory of the original machine; not reproduced |
