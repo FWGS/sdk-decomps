@@ -1,0 +1,10 @@
+name: Set up the toolchain
+description: >-
+  Set VC_TOOLCHAINS=/opt/toolchains (baked into the
+  toolchains-v1 image). No install/unpack per run.
+runs:
+  using: composite
+  steps:
+    - name: Use the toolchain folder baked into the image
+      shell: bash
+      run: echo "VC_TOOLCHAINS=/opt/toolchains" >> "$GITHUB_ENV"

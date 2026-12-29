@@ -1,0 +1,97 @@
+name: Rebuild the mods
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rebuild-mods-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    container: ghcr.io/${{ github.repository }}:toolchains-v1
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: point-of-view, script: point-of-view.sh, ref: point-of-view, extra: "", expect: identical, known: "", tag: point-of-view }
+          - { name: t2def, script: t2def.sh, ref: t2def, extra: "", expect: identical, known: "", tag: t2def }
+          - { name: wanted, script: wanted.sh, ref: wanted, extra: "", expect: known, known: "e4dfb4369731a2a36c2ef71b4680361da7912f932bc78c5bb2a9cc4df696c99f", tag: wanted }
+          - { name: gunman-chronicles, script: gunman-chronicles.sh, ref: gunman-chronicles, extra: "", expect: identical, known: "", tag: gunman-chronicles }
+          - { name: they-hunger, script: they-hunger.sh, ref: they-hunger, extra: "", expect: identical, known: "", tag: they-hunger }
+          - { name: scientist-slaughterhouse, script: scientist-slaughterhouse.sh, ref: scientist-slaughterhouse, extra: "", expect: identical, known: "", tag: scientist-slaughterhouse }
+          - { name: sic-1, script: sic.sh, ref: sic, extra: "1", expect: identical, known: "", tag: sic-1 }
+          - { name: sic-2, script: sic.sh, ref: sic, extra: "2", expect: identical, known: "", tag: sic-2 }
+          - { name: sweet-half-life, script: sweet-half-life.sh, ref: sweet-half-life, extra: "", expect: known, known: "25f001b71959430ec894022f9817e9f3f29f3471153ec0d1bc16e0728fc95ca5", tag: sweet-half-life }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Fetch all branches and tags
+        run: |
+          git config core.autocrlf false
+          git fetch --all --tags
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup-toolchain
+      - name: Check out ${{ matrix.ref }}
+        run: git worktree add --detach "${{ github.workspace }}/work/src/${{ matrix.name }}" "${{ matrix.ref }}"
+      - name: Build ${{ matrix.name }}
+        id: build
+        shell: bash
+        env:
+          SCRIPT: ${{ matrix.script }}
+          REF: ${{ matrix.ref }}
+          EXTRA: ${{ matrix.extra }}
+          EXPECT: ${{ matrix.expect }}
+          KNOWN: ${{ matrix.known }}
+          NAME: ${{ matrix.name }}
+        run: |
+          mkdir -p "${{ github.workspace }}/work/build"
+          set +e
+          OUT="${{ github.workspace }}/work/build/${NAME}"
+          SRC="${{ github.workspace }}/work/src/${NAME}"
+          LOG="${{ github.workspace }}/work/build/${NAME}.log"
+          if [ -n "$EXTRA" ]; then
+            VC_TOOLCHAINS="$VC_TOOLCHAINS" "${{ github.workspace }}/tools/release/$SCRIPT" $EXTRA "$SRC" "$OUT" > "$LOG" 2>&1
+          else
+            VC_TOOLCHAINS="$VC_TOOLCHAINS" "${{ github.workspace }}/tools/release/$SCRIPT" "$SRC" "$OUT" > "$LOG" 2>&1
+          fi
+          RC=$?
+          set -e
+          cat "$LOG"
+          if [ "$EXPECT" = identical ]; then
+            [ "$RC" -eq 0 ] || { echo "expected exit 0, got $RC"; exit 1; }
+          else
+            # Known non-identical: exit 1, log has the built hash.
+            [ "$RC" -eq 1 ] || { echo "expected exit 1, got $RC"; exit 1; }
+            grep -qF "$KNOWN" "$LOG" || { echo "known hash $KNOWN not in log"; exit 1; }
+          fi
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-logs
+          path: ${{ github.workspace }}/work/build/${{ matrix.name }}.log
+          retention-days: 14
+      - name: Publish as a GitHub Release
+        # Manual dispatch only: publish the built DLLs as a Release.
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          EXPECT: ${{ matrix.expect }}
+        run: >-
+          ${{ github.workspace }}/tools/ci/publish.sh
+          "${{ matrix.name }}" "${{ matrix.tag }}"
+          "${{ github.workspace }}/work/src/${{ matrix.name }}"
+          "${{ github.workspace }}/work/build/${{ matrix.name }}"
+          "${{ github.workspace }}/work/publish/${{ matrix.tag }}.zip"
