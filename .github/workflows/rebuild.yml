@@ -15,7 +15,7 @@ jobs:
   build:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    container: ghcr.io/${{ github.repository }}:toolchains-v1
+    container: ghcr.io/fwgs/sdk-decomps:toolchains-v1
     timeout-minutes: 60
     strategy:
       fail-fast: false

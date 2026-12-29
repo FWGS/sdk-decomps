@@ -33,7 +33,7 @@ jobs:
           context: .
           file: docker/wine-11.0/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository }}:wine-11.0
+          tags: ghcr.io/fwgs/sdk-decomps:wine-11.0
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: 'Build and push toolchains-v1 (overlay: MSVC compilers)'
@@ -42,7 +42,7 @@ jobs:
           context: .
           file: docker/toolchains-v1/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository }}:toolchains-v1
-          build-args: BASE=ghcr.io/${{ github.repository }}:wine-11.0
+          tags: ghcr.io/fwgs/sdk-decomps:toolchains-v1
+          build-args: BASE=ghcr.io/fwgs/sdk-decomps:wine-11.0
           cache-from: type=gha
           cache-to: type=gha,mode=max
