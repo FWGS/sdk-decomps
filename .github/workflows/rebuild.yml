@@ -1,4 +1,7 @@
-name: Rebuild the mods
+name: Rebuild
+env:
+  WINE_IMAGE: ghcr.io/fwgs/sdk-decomps:wine-11.0
+  TOOLCHAINS_IMAGE: ghcr.io/fwgs/sdk-decomps:toolchains-v1
 on:
   push:
     branches: [main]
@@ -7,29 +10,113 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  packages: write
 concurrency:
-  group: rebuild-mods-${{ github.ref }}
+  group: rebuild-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  image:
+    name: Build the images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check whether the images are already published
+        id: check
+        shell: bash
+        run: |
+          if docker manifest inspect "$WINE_IMAGE" >/dev/null 2>&1; then
+            echo 'wine=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'wine=true' >> "$GITHUB_OUTPUT"
+          fi
+          if docker manifest inspect "$TOOLCHAINS_IMAGE" >/dev/null 2>&1; then
+            echo 'toolchains=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'toolchains=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Set up Buildx
+        if: steps.check.outputs.wine == 'true' || steps.check.outputs.toolchains == 'true'
+        uses: docker/setup-buildx-action@v3
+      - name: 'Build and push wine-11.0 (base: Wine only)'
+        if: steps.check.outputs.wine == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/wine-11.0/Dockerfile
+          push: true
+          tags: ${{ env.WINE_IMAGE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: 'Build and push toolchains-v1 (overlay: MSVC compilers)'
+        if: steps.check.outputs.toolchains == 'true' || steps.check.outputs.wine == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/toolchains-v1/Dockerfile
+          push: true
+          tags: ${{ env.TOOLCHAINS_IMAGE }}
+          build-args: BASE=${{ env.WINE_IMAGE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
   build:
     name: ${{ matrix.name }}
+    needs: image
+    if: >-
+      always() && (needs.image.result == 'success' || needs.image.result == 'skipped')
     runs-on: ubuntu-24.04
-    container: ghcr.io/fwgs/sdk-decomps:toolchains-v1
+    container: ${{ env.TOOLCHAINS_IMAGE }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: point-of-view, script: point-of-view.sh, ref: point-of-view, extra: "", expect: identical, known: "", tag: point-of-view }
-          - { name: t2def, script: t2def.sh, ref: t2def, extra: "", expect: identical, known: "", tag: t2def }
-          - { name: wanted, script: wanted.sh, ref: wanted, extra: "", expect: known, known: "e4dfb4369731a2a36c2ef71b4680361da7912f932bc78c5bb2a9cc4df696c99f", tag: wanted }
-          - { name: gunman-chronicles, script: gunman-chronicles.sh, ref: gunman-chronicles, extra: "", expect: identical, known: "", tag: gunman-chronicles }
-          - { name: they-hunger, script: they-hunger.sh, ref: they-hunger, extra: "", expect: identical, known: "", tag: they-hunger }
-          - { name: scientist-slaughterhouse, script: scientist-slaughterhouse.sh, ref: scientist-slaughterhouse, extra: "", expect: identical, known: "", tag: scientist-slaughterhouse }
-          - { name: sic-1, script: sic.sh, ref: sic, extra: "1", expect: identical, known: "", tag: sic-1 }
-          - { name: sic-2, script: sic.sh, ref: sic, extra: "2", expect: identical, known: "", tag: sic-2 }
-          - { name: sweet-half-life, script: sweet-half-life.sh, ref: sweet-half-life, extra: "", expect: known, known: "25f001b71959430ec894022f9817e9f3f29f3471153ec0d1bc16e0728fc95ca5", tag: sweet-half-life }
+          - { name: point-of-view, script: point-of-view.sh, ref: point-of-view, arg: "", expect: identical, known: "", tag: point-of-view }
+          - { name: t2def, script: t2def.sh, ref: t2def, arg: "", expect: identical, known: "", tag: t2def }
+          - { name: wanted, script: wanted.sh, ref: wanted, arg: "", expect: known, known: "e4dfb4369731a2a36c2ef71b4680361da7912f932bc78c5bb2a9cc4df696c99f", tag: wanted }
+          - { name: gunman-chronicles, script: gunman-chronicles.sh, ref: gunman-chronicles, arg: "", expect: identical, known: "", tag: gunman-chronicles }
+          - { name: they-hunger, script: they-hunger.sh, ref: they-hunger, arg: "", expect: identical, known: "", tag: they-hunger }
+          - { name: scientist-slaughterhouse, script: scientist-slaughterhouse.sh, ref: scientist-slaughterhouse, arg: "", expect: identical, known: "", tag: scientist-slaughterhouse }
+          - { name: sic-1, script: sic.sh, ref: sic, arg: "1", expect: identical, known: "", tag: sic-1 }
+          - { name: sic-2, script: sic.sh, ref: sic, arg: "2", expect: identical, known: "", tag: sic-2 }
+          - { name: sweet-half-life, script: sweet-half-life.sh, ref: sweet-half-life, arg: "", expect: known, known: "25f001b71959430ec894022f9817e9f3f29f3471153ec0d1bc16e0728fc95ca5", tag: sweet-half-life }
+          - { name: cstrike-beta1.0, script: counter-strike.sh, ref: cstrike-beta1.0, arg: "cstrike-beta1.0", expect: identical, known: "", tag: cstrike-beta1.0 }
+          - { name: cstrike-beta1.1, script: counter-strike.sh, ref: cstrike-beta1.1, arg: "cstrike-beta1.1", expect: identical, known: "", tag: cstrike-beta1.1 }
+          - { name: cstrike-beta2.0, script: counter-strike.sh, ref: cstrike-beta2.0, arg: "cstrike-beta2.0", expect: identical, known: "", tag: cstrike-beta2.0 }
+          - { name: cstrike-beta2.1, script: counter-strike.sh, ref: cstrike-beta2.1, arg: "cstrike-beta2.1", expect: identical, known: "", tag: cstrike-beta2.1 }
+          - { name: cstrike-beta3.0, script: counter-strike.sh, ref: cstrike-beta3.0, arg: "cstrike-beta3.0", expect: identical, known: "", tag: cstrike-beta3.0 }
+          - { name: cstrike-beta3.1, script: counter-strike.sh, ref: cstrike-beta3.1, arg: "cstrike-beta3.1", expect: identical, known: "", tag: cstrike-beta3.1 }
+          - { name: cstrike-beta4.0, script: counter-strike.sh, ref: cstrike-beta4.0, arg: "cstrike-beta4.0", expect: identical, known: "", tag: cstrike-beta4.0 }
+          - { name: cstrike-beta4.1, script: counter-strike.sh, ref: cstrike-beta4.1, arg: "cstrike-beta4.1", expect: identical, known: "", tag: cstrike-beta4.1 }
+          - { name: cstrike-beta5.0, script: counter-strike.sh, ref: cstrike-beta5.0, arg: "cstrike-beta5.0", expect: identical, known: "", tag: cstrike-beta5.0 }
+          - { name: cstrike-beta5.0-leak, script: counter-strike.sh, ref: cstrike-beta5.0-leak, arg: "cstrike-beta5.0-leak", expect: identical, known: "", tag: cstrike-beta5.0-leak }
+          - { name: cstrike-beta5.2, script: counter-strike.sh, ref: cstrike-beta5.2, arg: "cstrike-beta5.2", expect: identical, known: "", tag: cstrike-beta5.2 }
+          - { name: cstrike-beta6.0, script: counter-strike.sh, ref: cstrike-beta6.0, arg: "cstrike-beta6.0", expect: identical, known: "", tag: cstrike-beta6.0 }
+          - { name: cstrike-beta6.1, script: counter-strike.sh, ref: cstrike-beta6.1, arg: "cstrike-beta6.1", expect: identical, known: "", tag: cstrike-beta6.1 }
+          - { name: cstrike-beta6.5, script: counter-strike.sh, ref: cstrike-beta6.5, arg: "cstrike-beta6.5", expect: identical, known: "", tag: cstrike-beta6.5 }
+          - { name: cstrike-beta6.5d, script: counter-strike.sh, ref: cstrike-beta6.5d, arg: "cstrike-beta6.5d", expect: identical, known: "", tag: cstrike-beta6.5d }
+          - { name: cstrike-beta6.6, script: counter-strike.sh, ref: cstrike-beta6.6, arg: "cstrike-beta6.6", expect: identical, known: "", tag: cstrike-beta6.6 }
+          - { name: cstrike-beta7.0, script: counter-strike.sh, ref: cstrike-beta7.0, arg: "cstrike-beta7.0", expect: identical, known: "", tag: cstrike-beta7.0 }
+          - { name: cstrike-beta7.1, script: counter-strike.sh, ref: cstrike-beta7.1, arg: "cstrike-beta7.1", expect: identical, known: "", tag: cstrike-beta7.1 }
+          - { name: cstrike-1.0, script: counter-strike.sh, ref: cstrike-1.0, arg: "cstrike-1.0", expect: identical, known: "", tag: cstrike-1.0 }
+          - { name: cstrike-1.0b, script: counter-strike.sh, ref: cstrike-1.0b, arg: "cstrike-1.0b", expect: identical, known: "", tag: cstrike-1.0b }
+          - { name: cstrike-1.1, script: counter-strike.sh, ref: cstrike-1.1, arg: "cstrike-1.1", expect: identical, known: "", tag: cstrike-1.1 }
+          - { name: cstrike-1.1b, script: counter-strike.sh, ref: cstrike-1.1b, arg: "cstrike-1.1b", expect: identical, known: "", tag: cstrike-1.1b }
+          - { name: cstrike-1.1c, script: counter-strike.sh, ref: cstrike-1.1c, arg: "cstrike-1.1c", expect: identical, known: "", tag: cstrike-1.1c }
+          - { name: cstrike-1.2, script: counter-strike.sh, ref: cstrike-1.2, arg: "cstrike-1.2", expect: identical, known: "", tag: cstrike-1.2 }
+          - { name: cstrike-1.3, script: counter-strike.sh, ref: cstrike-1.3, arg: "cstrike-1.3", expect: identical, known: "", tag: cstrike-1.3 }
+          - { name: cstrike-1.4, script: counter-strike.sh, ref: cstrike-1.4, arg: "cstrike-1.4", expect: known, known: "not identical, as known", tag: cstrike-1.4 }
+          - { name: cstrike-1.5, script: counter-strike.sh, ref: cstrike-1.5, arg: "cstrike-1.5", expect: known, known: "not identical, as known", tag: cstrike-1.5 }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,12 +131,10 @@ jobs:
       - name: Check out ${{ matrix.ref }}
         run: git worktree add --detach "${{ github.workspace }}/work/src/${{ matrix.name }}" "${{ matrix.ref }}"
       - name: Build ${{ matrix.name }}
-        id: build
         shell: bash
         env:
           SCRIPT: ${{ matrix.script }}
-          REF: ${{ matrix.ref }}
-          EXTRA: ${{ matrix.extra }}
+          ARG: ${{ matrix.arg }}
           EXPECT: ${{ matrix.expect }}
           KNOWN: ${{ matrix.known }}
           NAME: ${{ matrix.name }}
@@ -59,8 +144,8 @@ jobs:
           OUT="${{ github.workspace }}/work/build/${NAME}"
           SRC="${{ github.workspace }}/work/src/${NAME}"
           LOG="${{ github.workspace }}/work/build/${NAME}.log"
-          if [ -n "$EXTRA" ]; then
-            VC_TOOLCHAINS="$VC_TOOLCHAINS" "${{ github.workspace }}/tools/release/$SCRIPT" $EXTRA "$SRC" "$OUT" > "$LOG" 2>&1
+          if [ -n "$ARG" ]; then
+            VC_TOOLCHAINS="$VC_TOOLCHAINS" "${{ github.workspace }}/tools/release/$SCRIPT" $ARG "$SRC" "$OUT" > "$LOG" 2>&1
           else
             VC_TOOLCHAINS="$VC_TOOLCHAINS" "${{ github.workspace }}/tools/release/$SCRIPT" "$SRC" "$OUT" > "$LOG" 2>&1
           fi
@@ -72,7 +157,7 @@ jobs:
           else
             # Known non-identical: exit 1, log has the built hash.
             [ "$RC" -eq 1 ] || { echo "expected exit 1, got $RC"; exit 1; }
-            grep -qF "$KNOWN" "$LOG" || { echo "known hash $KNOWN not in log"; exit 1; }
+            grep -qF "$KNOWN" "$LOG" || { echo "known $KNOWN not in log"; exit 1; }
           fi
       - name: Upload build logs
         if: always()

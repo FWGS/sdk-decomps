@@ -1,6 +1,6 @@
 # MSVC toolchains on the wine-11.0 image: setup-toolchain.sh
 # downloads, verifies and unpacks them into /opt/toolchains.
-ARG BASE=wine-11.0
+ARG BASE
 FROM ${BASE}
 
 COPY tools /opt/mods/tools
