@@ -148,7 +148,9 @@ jobs:
           "${{ env.TOOLCHAINS_IMAGE }}" bash "$GITHUB_WORKSPACE/tools/ci/run-build.sh"
       - name: Publish as a GitHub Release
         # Manual dispatch only: publish the built DLLs as a Release.
-        if: github.event_name == 'workflow_dispatch'
+        # cstrike-beta6.5d builds only Beta 6.6's client; its package is
+        # Beta 6.5's DLLs, published by the cstrike-beta6.5 job.
+        if: github.event_name == 'workflow_dispatch' && matrix.name != 'cstrike-beta6.5d'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
