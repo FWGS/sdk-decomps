@@ -18,7 +18,7 @@ concurrency:
 jobs:
   image:
     name: Build the images
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
@@ -74,8 +74,7 @@ jobs:
     needs: image
     if: >-
       always() && (needs.image.result == 'success' || needs.image.result == 'skipped')
-    runs-on: ubuntu-24.04
-    container: ${{ env.TOOLCHAINS_IMAGE }}
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -138,27 +137,13 @@ jobs:
           EXPECT: ${{ matrix.expect }}
           KNOWN: ${{ matrix.known }}
           NAME: ${{ matrix.name }}
-        run: |
-          mkdir -p "${{ github.workspace }}/work/build"
-          set +e
-          OUT="${{ github.workspace }}/work/build/${NAME}"
-          SRC="${{ github.workspace }}/work/src/${NAME}"
-          LOG="${{ github.workspace }}/work/build/${NAME}.log"
-          if [ -n "$ARG" ]; then
-            VC_TOOLCHAINS="$VC_TOOLCHAINS" "${{ github.workspace }}/tools/release/$SCRIPT" $ARG "$SRC" "$OUT" > "$LOG" 2>&1
-          else
-            VC_TOOLCHAINS="$VC_TOOLCHAINS" "${{ github.workspace }}/tools/release/$SCRIPT" "$SRC" "$OUT" > "$LOG" 2>&1
-          fi
-          RC=$?
-          set -e
-          cat "$LOG"
-          if [ "$EXPECT" = identical ]; then
-            [ "$RC" -eq 0 ] || { echo "expected exit 0, got $RC"; exit 1; }
-          else
-            # Known non-identical: exit 1, log has the built hash.
-            [ "$RC" -eq 1 ] || { echo "expected exit 1, got $RC"; exit 1; }
-            grep -qF "$KNOWN" "$LOG" || { echo "known $KNOWN not in log"; exit 1; }
-          fi
+        run: >-
+          docker run --rm -v "${{ github.workspace }}:${{ github.workspace }}"
+          -w "${{ github.workspace }}"
+          -e VC_TOOLCHAINS=/opt/toolchains
+          -e GITHUB_WORKSPACE="${{ github.workspace }}"
+          -e SCRIPT="$SCRIPT" -e ARG="$ARG" -e EXPECT="$EXPECT" -e KNOWN="$KNOWN" -e NAME="$NAME"
+          "${{ env.TOOLCHAINS_IMAGE }}" sh "$GITHUB_WORKSPACE/tools/ci/run-build.sh"
       - name: Upload build logs
         if: always()
         uses: actions/upload-artifact@v4
