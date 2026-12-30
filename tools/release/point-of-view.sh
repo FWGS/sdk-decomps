@@ -34,12 +34,10 @@ if [ "$WHAT" != client ]; then
 	T=$OUT/root/Editors/Levels/POVSourceCode
 	release_tree "$T"
 	rm -rf "$T/dlls/Releasehl"
-	: > "$OUT/server.log"
 	echo "server: full build, LINK at 2003-05-06 07:56:13 UTC"
-	release_run "$OUT/server.log" env VC_WINEPREFIX="$OUT/wineprefix" \
+	release_run env VC_WINEPREFIX="$OUT/wineprefix" \
 		python3 "$TOOLS/build_dsp.py" "$T/dlls/hl.dsp" "hl - Win32 Release" "$T/dlls/Releasehl" \
 		--name hl --drive "D:=$OUT/root" --link-time '2003-05-06 07:56:13' --full
-	release_summary "$OUT/server.log"
 	release_report server "$T/dlls/Releasehl/hl.dll" \
 		0f42bad4664a87cf3793efd213088b9c2c5dd0ac230b45db3544fd7c344f7ccd dlls/hl.dll
 fi
@@ -48,12 +46,10 @@ if [ "$WHAT" != server ]; then
 	O=$OUT/client
 	rm -rf "$O"
 	mkdir -p "$O"
-	: > "$OUT/client.log"
 	echo "client: full build, LINK at 2003-05-02 01:24:25 UTC"
-	release_run "$OUT/client.log" \
+	release_run \
 		python3 "$TOOLS/build_dsp.py" "$SRC/cl_dll/cl_dll.dsp" "cl_dll - Win32 Release" "$O" \
 		--name client --link-time '2003-05-02 01:24:25' --full
-	release_summary "$OUT/client.log"
 	release_report client "$O/client.dll" \
 		c0a40333d725c4a8d66e2640e78929ebc69bd118c28d3b79e0aab35d69608ea1 cl_dlls/client.dll
 fi

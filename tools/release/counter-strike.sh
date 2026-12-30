@@ -103,29 +103,23 @@ if [ "$WHAT" != client ]; then
 		echo "server: none from this commit: Beta 6.5d's package has Beta 6.5's mp.dll (tag cstrike-beta6.5 builds it)"
 	else
 		release_prefix
-		: > "$OUT/server.log"
-		echo "server: $TAG's mp.dll; the output is in $OUT/server.log"
+		echo "server: $TAG's mp.dll"
 		if ! env VC_WINEPREFIX="$OUT/wineprefix" \
-			python3 "$TOOLS/release/counter-strike_server.py" "$S" "$SRC" "$OUT/server" >> "$OUT/server.log" 2>&1; then
-			tail -n 5 "$OUT/server.log" >&2
-			echo "$0: server build failed; every command is in $OUT/server/build.log" >&2
+			python3 "$TOOLS/release/counter-strike_server.py" "$S" "$SRC" "$OUT/server"; then
+			echo "$0: server build failed" >&2
 			exit 1
 		fi
-		grep -E '^(link 1 at|links [0-9]|[0-9]+ links in|cstrike-[^ ]*:|cstrike-[^ ]*'"'"'s build done)' "$OUT/server.log" | sed 's/^/  /'
 		release_report server "$OUT/server/mp.dll" "$SH" dlls/mp.dll
 	fi
 fi
 
 if [ "$WHAT" != server ]; then
-	: > "$OUT/client.log"
 	if [ "$C" = b65d ]; then
 		echo "client: Beta 6.6's client.dll (linked 2000-06-19), which was built from this state;" \
 			"with RETAIL, give Beta 6.6's folder"
 	fi
-	echo "client: $TAG's client.dll; the output is in $OUT/client.log"
-	release_run "$OUT/client.log" python3 "$TOOLS/release/counter-strike_client.py" "$C" "$SRC" "$OUT/client"
-	release_summary "$OUT/client.log"
-	grep -E '^(compiled .* again|client: packed)' "$OUT/client.log" | sed 's/^/  /' || true
+	echo "client: $TAG's client.dll"
+	release_run python3 "$TOOLS/release/counter-strike_client.py" "$C" "$SRC" "$OUT/client"
 	if [ -n "$OURS" ]; then
 		echo "  PE file built: $(sha256sum "$OUT/client/client.dll" | cut -d' ' -f1)  $OUT/client/client.dll"
 		release_report client "$OUT/client/client.packed.dll" "$CH" cl_dlls/client.dll

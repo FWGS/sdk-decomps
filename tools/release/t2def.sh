@@ -49,15 +49,13 @@ if [ "$WHAT" != client ]; then
 	T="$OUT/wineprefix/drive_c/hledit todesangst2/code"
 	release_tree "$T"
 	rm -rf "$T/dlls/Releasehl"
-	: > "$OUT/server.log"
 	build() {
-		release_run "$OUT/server.log" env VC_WINEPREFIX="$OUT/wineprefix" VC6_CRT=wine \
+		release_run env VC_WINEPREFIX="$OUT/wineprefix" VC6_CRT=wine \
 			python3 "$TOOLS/build_dsp.py" "$T/dlls/hl.dsp" "hl - Win32 Release" "$T/dlls/Releasehl" \
 			--name t2def --drive "C:=$OUT/wineprefix/drive_c" --compiler vc6std --link-time "$@"
 	}
 	echo "server: full build, link 1 of 15 at 2002-12-10 04:33:33 UTC (creates hl.pdb)"
 	build '2002-12-10 04:33:33' --full
-	release_summary "$OUT/server.log"
 	echo "server: links 2 to 14 at 2002-12-10 04:33:33 UTC"
 	n=2
 	while [ $n -lt 15 ]; do
@@ -65,7 +63,7 @@ if [ "$WHAT" != client ]; then
 		n=$((n + 1))
 	done
 	echo "server: last session: sound.cpp, teamplay_gamerules.cpp, weapons.cpp"
-	release_run "$OUT/server.log" env VC_WINEPREFIX="$OUT/wineprefix" VC6_CRT=wine \
+	release_run env VC_WINEPREFIX="$OUT/wineprefix" VC6_CRT=wine \
 		python3 "$TOOLS/release/t2def_session.py" "$T/dlls/hl.dsp" "$T/dlls/Releasehl" \
 		--drive "C:=$OUT/wineprefix/drive_c" sound.cpp teamplay_gamerules.cpp weapons.cpp
 	echo "server: link 15 of 15 at 2002-12-16 01:56:59 UTC"
@@ -79,12 +77,10 @@ if [ "$WHAT" != server ]; then
 	O=$OUT/client
 	rm -rf "$O"
 	mkdir -p "$O"
-	: > "$OUT/client.log"
 	echo "client: full build, LINK at 2002-12-06 05:06:23 UTC"
-	release_run "$OUT/client.log" \
+	release_run \
 		python3 "$TOOLS/build_dsp.py" "$SRC/cl_dll/cl_dll.dsp" "cl_dll - Win32 Release" "$O" \
 		--name client --compiler vc6sp4std --cpp-add /Ob0 --link-time '2002-12-06 05:06:23' --full
-	release_summary "$OUT/client.log"
 	release_report client "$O/client.dll" \
 		cbd18f9318fe5a626bb35318f70db6a340300d8c6874f8b64e7bdb53f5e91762 cl_dlls/client.dll
 fi

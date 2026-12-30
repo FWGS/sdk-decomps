@@ -94,21 +94,14 @@ release_tree() {
 	done
 }
 
-# release_run LOG COMMAND...: run a build step, its output appended to LOG;
-# on failure show the end of LOG and stop.
+# release_run COMMAND...: run a build step, its output streaming to
+# stdout/stderr (nothing is written to a log file, so CI shows the build
+# as it goes); on failure stop.
 release_run() {
-	_log=$1
-	shift
-	if ! "$@" >> "$_log" 2>&1; then
-		tail -n 5 "$_log" >&2
-		echo "$0: build step failed; the full output is in $_log" >&2
+	if ! "$@"; then
+		echo "$0: build step failed" >&2
 		exit 1
 	fi
-}
-
-# release_summary LOG: the last line build_dsp.py printed into LOG.
-release_summary() {
-	grep '^compiled ' "$1" | tail -n 1 | sed 's/^/  /'
 }
 
 # release_report LABEL FILE RETAIL_SHA256 RETAIL_NAME: print the built file,

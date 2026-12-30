@@ -1,23 +1,23 @@
-#!/bin/sh
+#!/bin/bash
 # Run one release build inside the toolchain image. Env: SCRIPT, ARG,
 # EXPECT, KNOWN, NAME, GITHUB_WORKSPACE, VC_TOOLCHAINS.
-set -eu
+set -uo
 mkdir -p "$GITHUB_WORKSPACE/work/build"
 OUT="$GITHUB_WORKSPACE/work/build/$NAME"
 SRC="$GITHUB_WORKSPACE/work/src/$NAME"
-LOG="$GITHUB_WORKSPACE/work/build/$NAME.log"
+TMP=$(mktemp)
+trap 'rm -f "$TMP"' EXIT
 set +e
 if [ -n "$ARG" ]; then
-    VC_TOOLCHAINS="$VC_TOOLCHAINS" "$GITHUB_WORKSPACE/tools/release/$SCRIPT" $ARG "$SRC" "$OUT" > "$LOG" 2>&1
+    VC_TOOLCHAINS="$VC_TOOLCHAINS" "$GITHUB_WORKSPACE/tools/release/$SCRIPT" $ARG "$SRC" "$OUT" 2>&1 | tee "$TMP"
 else
-    VC_TOOLCHAINS="$VC_TOOLCHAINS" "$GITHUB_WORKSPACE/tools/release/$SCRIPT" "$SRC" "$OUT" > "$LOG" 2>&1
+    VC_TOOLCHAINS="$VC_TOOLCHAINS" "$GITHUB_WORKSPACE/tools/release/$SCRIPT" "$SRC" "$OUT" 2>&1 | tee "$TMP"
 fi
-RC=$?
+RC=${PIPESTATUS[0]}
 set -e
-cat "$LOG"
 if [ "$EXPECT" = identical ]; then
     [ "$RC" -eq 0 ] || { echo "expected exit 0, got $RC"; exit 1; }
 else
     [ "$RC" -eq 1 ] || { echo "expected exit 1, got $RC"; exit 1; }
-    grep -qF "$KNOWN" "$LOG" || { echo "known $KNOWN not in log"; exit 1; }
+    grep -qF "$KNOWN" "$TMP" || { echo "known $KNOWN not in build output"; exit 1; }
 fi

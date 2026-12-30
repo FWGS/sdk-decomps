@@ -110,7 +110,7 @@ if [ "$WHAT" != client ]; then
 	O=$T/DLLS/Releasehl
 	if ! env VC_WINEPREFIX="$OUT/wineprefix" \
 		python3 "$TOOLS/release/sic_server.py" "$GAME" "$T/DLLS/hl.dsp" "$SCONFIG" "$O" "$DRIVE"; then
-		echo "$0: server build failed; every command is in $O/build.log and session.log" >&2
+		echo "$0: server build failed" >&2
 		exit 1
 	fi
 	release_report server "$O/$NAME.dll" "$SH" "$(retail_name "Dlls/$SERVER" "dlls/$SERVER")"
@@ -118,13 +118,11 @@ fi
 
 if [ "$WHAT" != server ]; then
 	O=$T/cl_dll/Release
-	: > "$OUT/client.log"
 	echo "client: full build, \"$CCONFIG\", with browse information, LINK at $CTIME UTC on" \
 		"$([ "$CRT" = native ] && echo "the VC6 CD's MSVCRT.DLL" || echo "Wine's builtin msvcrt")"
-	release_run "$OUT/client.log" env VC_WINEPREFIX="$OUT/wineprefix" VC6_CRT="$CRT" \
+	release_run env VC_WINEPREFIX="$OUT/wineprefix" VC6_CRT="$CRT" \
 		python3 "$TOOLS/build_dsp.py" "$T/cl_dll/cl_dll.dsp" "$CCONFIG" "$O" \
 		--name client --drive "$DRIVE" --link-time "$CTIME" --full --browse-info
-	release_summary "$OUT/client.log"
 	release_report client "$O/client.dll" "$CH" "$(retail_name Cl_dlls/client.dll cl_dlls/client.dll)"
 fi
 exit $RC

@@ -33,7 +33,7 @@ if [ "$WHAT" != client ]; then
 	release_tree "$T"
 	if ! env VC_WINEPREFIX="$OUT/wineprefix" \
 		python3 "$TOOLS/release/they-hunger_server.py" "$T/dlls/hl.dsp" "$T/dlls/Releasehl" "$OUT/wineprefix/drive_c"; then
-		echo "$0: server build failed; every command is in $T/dlls/Releasehl/build.log and session.log" >&2
+		echo "$0: server build failed" >&2
 		exit 1
 	fi
 	release_report server "$T/dlls/Releasehl/hl.dll" \
@@ -44,12 +44,10 @@ if [ "$WHAT" != server ]; then
 	O=$OUT/client
 	rm -rf "$O"
 	mkdir -p "$O"
-	: > "$OUT/client.log"
 	echo "client: full build, LINK at 2001-03-26 05:49:33 UTC"
-	release_run "$OUT/client.log" \
+	release_run \
 		python3 "$TOOLS/build_dsp.py" "$SRC/cl_dll/cl_dll.dsp" "cl_dll - Win32 Release" "$O" \
 		--name client --link-time '2001-03-26 05:49:33' --full
-	release_summary "$OUT/client.log"
 	release_report client "$O/client.dll" \
 		09e8de1a62f4f1fae32b040678fc5b97fe5ba8f20ec44db14b29aedcf37db105 cl_dlls/client.dll
 fi

@@ -34,7 +34,7 @@ if [ "$WHAT" != client ]; then
 	release_tree "$T"
 	if ! env VC_WINEPREFIX="$OUT/wineprefix" \
 		python3 "$TOOLS/release/wanted_server.py" "$T/dlls/hl.dsp" "$T/dlls/Releasehl" "$OUT/root"; then
-		echo "$0: server build failed; every command is in $T/dlls/Releasehl/build.log and session.log" >&2
+		echo "$0: server build failed" >&2
 		exit 1
 	fi
 	release_report server "$T/dlls/Releasehl/hl.dll" \
@@ -45,12 +45,10 @@ if [ "$WHAT" != server ]; then
 	O=$OUT/client
 	rm -rf "$O"
 	mkdir -p "$O"
-	: > "$OUT/client.log"
 	echo "client: full build, LINK at 2000-12-02 15:44:22 UTC"
-	release_run "$OUT/client.log" \
+	release_run \
 		python3 "$TOOLS/build_dsp.py" "$SRC/cl_dll/cl_dll.dsp" "cl_dll - Win32 Release" "$O" \
 		--name client --link-time '2000-12-02 15:44:22' --full
-	release_summary "$OUT/client.log"
 	release_report client "$O/client.dll" \
 		584813e7ec904ec6fa596fa1360d3da37bfc87cfb1b1785886b8d868d793e479 cl_dlls/client.dll
 fi

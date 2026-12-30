@@ -75,19 +75,18 @@ ln -sfn "$VC_TOOLCHAINS/vc6/nativecrt" "$V/BIN"
 ln -sfn "$VC_TOOLCHAINS/vc6/VC98/INCLUDE" "$V/INCLUDE"
 ln -sfn "$VC_TOOLCHAINS/vc6/VC98/LIB" "$V/LIB"
 mkdir -p "$C/DOCUME~1/ADMINI~1/LOCALS~1/Temp"
-: > "$OUT/setup.log"
 for v in TMP TEMP; do
-	release_run "$OUT/setup.log" prefix_wine reg add 'HKCU\Environment' /v "$v" /t REG_SZ /d "$TEMP_DIR" /f
+	prefix_wine reg add 'HKCU\Environment' /v "$v" /t REG_SZ /d "$TEMP_DIR" /f || exit 1
 done
-release_run "$OUT/setup.log" prefix_wine reg query 'HKCU\Environment'
-[ "$(grep -c -F "$TEMP_DIR" "$OUT/setup.log")" -ge 2 ] || release_die "TMP and TEMP not set in the prefix copy (see $OUT/setup.log)"
+_env=$(prefix_wine reg query 'HKCU\Environment') || exit 1
+[ "$(printf '%s' "$_env" | grep -c -F "$TEMP_DIR")" -ge 2 ] || release_die "TMP and TEMP not set in the prefix copy"
 echo "environment: the tree at C:\\Microsoft Visual Studio\\MyProjects\\Source Code, the compiler at $VC6_ROOT\\VC98, TMP=TEMP=$TEMP_DIR"
 
 if [ "$WHAT" != client ]; then
 	O=$T/dlls/Profilehl
 	if ! env VC_WINEPREFIX="$OUT/wineprefix" \
 		python3 "$TOOLS/release/scientist-slaughterhouse_server.py" "$T/dlls/hl.dsp" "$O" "$C"; then
-		echo "$0: server build failed; every command is in $O/build.log and session.log" >&2
+		echo "$0: server build failed" >&2
 		exit 1
 	fi
 	release_report server "$O/hl.dll" \
@@ -99,7 +98,7 @@ if [ "$WHAT" != server ]; then
 	if ! env VC_WINEPREFIX="$OUT/wineprefix" \
 		python3 "$TOOLS/release/scientist-slaughterhouse_client.py" "$T/cl_dll/cl_dll.dsp" "$O" "$C" \
 		"$TOOLS/release/scientist-slaughterhouse/sword.0701.cpp"; then
-		echo "$0: client build failed; every command is in $O/build.log" >&2
+		echo "$0: client build failed" >&2
 		exit 1
 	fi
 	release_report client "$O/client.dll" \

@@ -145,14 +145,7 @@ jobs:
           -e VC_TOOLCHAINS=/opt/toolchains
           -e GITHUB_WORKSPACE="${{ github.workspace }}"
           -e SCRIPT="$SCRIPT" -e ARG="$ARG" -e EXPECT="$EXPECT" -e KNOWN="$KNOWN" -e NAME="$NAME"
-          "${{ env.TOOLCHAINS_IMAGE }}" sh "$GITHUB_WORKSPACE/tools/ci/run-build.sh"
-      - name: Upload build logs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.name }}-logs
-          path: ${{ github.workspace }}/work/build/${{ matrix.name }}.log
-          retention-days: 14
+          "${{ env.TOOLCHAINS_IMAGE }}" bash "$GITHUB_WORKSPACE/tools/ci/run-build.sh"
       - name: Publish as a GitHub Release
         # Manual dispatch only: publish the built DLLs as a Release.
         if: github.event_name == 'workflow_dispatch'

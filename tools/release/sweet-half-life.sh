@@ -56,7 +56,7 @@ for e in "$SRC"/* "$SRC"/.[!.]*; do
 done
 if ! env VC_WINEPREFIX="$OUT/wineprefix" \
 	python3 "$TOOLS/release/sweet-half-life_server.py" "$T/dlls/hl.dsp" "$T/dlls/Releasehl" "$OUT/root"; then
-	echo "$0: server build failed; every command is in $T/dlls/Releasehl/build.log and session.log" >&2
+	echo "$0: server build failed" >&2
 	exit 1
 fi
 release_report server "$T/dlls/Releasehl/hl.dll" \

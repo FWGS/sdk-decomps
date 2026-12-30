@@ -32,12 +32,10 @@ if [ "$WHAT" != client ]; then
 	T=$OUT/wineprefix/drive_c/Gunman/Source
 	release_tree "$T"
 	rm -rf "$T/dlls/Releasehl"
-	: > "$OUT/server.log"
 	echo "server: full build, LINK at 2000-11-10 22:46:15 UTC"
-	release_run "$OUT/server.log" env VC_WINEPREFIX="$OUT/wineprefix" \
+	release_run env VC_WINEPREFIX="$OUT/wineprefix" \
 		python3 "$TOOLS/build_dsp.py" "$T/dlls/hl.dsp" "hl - Win32 Release" "$T/dlls/Releasehl" \
 		--name gunman --drive "C:=$OUT/wineprefix/drive_c" --link-time '2000-11-10 22:46:15' --full
-	release_summary "$OUT/server.log"
 	release_report server "$T/dlls/Releasehl/gunman.dll" \
 		e6e8d4497f11787889f12e7356157cbce98d380570805ca55faef3c07ce088f0 dlls/gunman.dll
 fi
@@ -46,12 +44,10 @@ if [ "$WHAT" != server ]; then
 	O=$OUT/client
 	rm -rf "$O"
 	mkdir -p "$O"
-	: > "$OUT/client.log"
 	echo "client: full build, LINK at 2000-11-12 19:45:26 UTC"
-	release_run "$OUT/client.log" \
+	release_run \
 		python3 "$TOOLS/build_dsp.py" "$SRC/cl_dll/cl_dll.dsp" "cl_dll - Win32 Release" "$O" \
 		--name client --link-time '2000-11-12 19:45:26' --full
-	release_summary "$OUT/client.log"
 	release_report client "$O/client.dll" \
 		4d2918498fb0d3aa40ede643beabea235925c0eaa6742130a686968686a51aed cl_dlls/client.dll
 fi
