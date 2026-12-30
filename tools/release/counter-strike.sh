@@ -90,8 +90,11 @@ case "$S" in r13) release_need vc6sp5 ;; r14 | r15) release_need vc6sp5pp ;; esa
 case "$C" in r13) release_need vc6sp5pp ;; r14 | r15) release_need vc6sp5pp vc6sp5 ;; esac
 
 # SRC should be the tag's commit; say so when it is not (local changes are built as they are)
-want=$(git -C "$SRC" rev-parse --verify --quiet "refs/tags/$TAG^{commit}" 2>/dev/null || true)
-have=$(git -C "$SRC" rev-parse --verify --quiet HEAD 2>/dev/null || true)
+_err=$(mktemp)
+want=$(git -C "$SRC" rev-parse --verify "refs/tags/$TAG^{commit}" 2>"$_err" || true)
+if [ -z "$want" ] && [ -s "$_err" ]; then cat "$_err" >&2; fi
+rm -f "$_err"
+have=$(git -C "$SRC" rev-parse --verify HEAD 2>/dev/null || true)
 if [ -z "$want" ]; then
 	echo "note: $SRC's repository has no tag $TAG"
 elif [ "$want" != "$have" ]; then

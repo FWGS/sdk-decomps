@@ -1,6 +1,7 @@
 #!/bin/bash
 # Run one release build inside the toolchain image. Env: SCRIPT, ARG,
 # EXPECT, KNOWN, NAME, GITHUB_WORKSPACE, VC_TOOLCHAINS.
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
 set -uo
 mkdir -p "$GITHUB_WORKSPACE/work/build"
 OUT="$GITHUB_WORKSPACE/work/build/$NAME"

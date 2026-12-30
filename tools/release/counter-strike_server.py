@@ -359,9 +359,11 @@ def sha256(path):
 def tag_tree(src, tag, dest):
     """The tree of TAG from SRC's repository, extracted into DEST (git archive: nothing in the repository
     is written)."""
-    rev = subprocess.run(["git", "-C", src, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}"],
+    rev = subprocess.run(["git", "-C", src, "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}"],
                          stdin=subprocess.DEVNULL, capture_output=True, text=True)
     if rev.returncode:
+        if rev.stderr.strip():
+            print(rev.stderr, file=sys.stderr, end="")
         sys.exit(f"{src}: no tag {tag} in its repository; this release continues {tag}'s build and takes its "
                  f"source from there (fetch the tags)")
     if os.path.isdir(dest):
