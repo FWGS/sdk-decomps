@@ -207,12 +207,10 @@ folder. Only the two stamps are evidence; "the link took two seconds" is our
 reading of them.
 
 **Sweet Half-Life's export directory is one second early**: 12:12:34, the
-rest 12:12:35. Its release script lets the clock run for the final link,
-starting at 12:12:34 plus a fraction of a second (`faketime -f '@2001-08-23
-12:12:34.800000'`; a leading `@` starts a running clock), and tries a few
-fractions until LINK's own pace puts `hl.exp` before the second changes and
-the image after it. In the other nine files of the first five mods both
-stamps are equal.
+rest 12:12:35. Its release script uses the same watcher as Wanted's: the
+clock reads 12:12:34 until `hl.exp` appears, then 12:12:35, so the split
+does not depend on the link's pace. In the other nine files of the first
+five mods both stamps are equal.
 
 ## The Rich header and the object count
 

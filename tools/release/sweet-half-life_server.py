@@ -18,17 +18,15 @@ deleted first. The steps:
   creates hl.pdb; links 2 to 45 relink into it (their time stands in for the
   PDB's unknown history and doesn't reach the image);
 - the last link. Retail's export directory says 2001-08-23 12:12:34 UTC and
-  its COFF header and debug directory 12:12:35: LINK writes hl.exp, with the
-  first, a moment before the image. So the last link runs with the clock
-  running from 12:12:34 plus a fraction of a second (libfaketime) until both
-  stamps are retail's; before each try hl.pdb is put back as links 2 to 45
-  left it, so the age stays 46.
+  its COFF header and debug directory 12:12:35: LINK writes hl.exp a moment
+  before the image. The last link runs with the clock frozen at 12:12:34
+  until hl.exp appears, then at 12:12:35 (faketime_watch.py), so both
+  stamps are retail's whatever the link's pace; the PDB is put back as
+  links 2 to 45 left it, so the age stays 46.
 
 Uses build_dsp.py (from the folder above this one); VC_TOOLCHAINS and
-VC_WINEPREFIX come from the environment. SHL_LINK_OFFSETS (seconds, space
-separated) overrides the offsets the last link tries.
+VC_WINEPREFIX come from the environment.
 """
-import datetime
 import os
 import re
 import shutil
@@ -41,13 +39,14 @@ TOOLS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True  # no __pycache__ in the checkout
 sys.path.insert(0, TOOLS)
 import build_dsp  # noqa: E402
+import faketime_watch  # noqa: E402
 
 PDB_CREATED = "2001-08-10 22:28:12"  # the CodeView signature, 0x3b745ffc
 PDB_LINKS = 46                       # the CodeView age
 RELINK_TIME = "2001-08-23 12:00:00"  # links 2 to 45: a stand-in
 LAST_LINK = "2001-08-23 12:12:34"    # the export directory's time stamp
+IMAGE_TIME = "2001-08-23 12:12:35"   # the COFF header and debug directory time stamps
 STAMPS = (0x3b84f333, 0x3b84f332)    # retail's COFF header and export directory time stamps
-OFFSETS = "0.8 0.5 0.9 0.2 0.0"      # seconds after LAST_LINK the last link's clock starts at
 CONFIG = "hl - Win32 Release"
 # The sources VC6 compiled; Visual C++ 4.0 compiled the rest.
 VC6_SOURCES = ["akatiyama.cpp", "client.cpp", "game.cpp", "gamerules.cpp", "ggrenade.cpp", "hevsci.cpp",
@@ -121,20 +120,17 @@ def main():
         link_at(RELINK_TIME, f"link {k}")
     pdb = os.path.join(out, "hl.pdb")
     shutil.copyfile(pdb, pdb + ".before-last")
-    start = datetime.datetime.strptime(LAST_LINK, "%Y-%m-%d %H:%M:%S")
-    for off in os.environ.get("SHL_LINK_OFFSETS", OFFSETS).split():
-        shutil.copyfile(pdb + ".before-last", pdb)
-        t = start + datetime.timedelta(seconds=float(off))
-        link_at("@" + t.strftime("%Y-%m-%d %H:%M:%S.%f"), f"link {PDB_LINKS}")
-        got = stamps(os.path.join(out, "hl.dll"))
-        ok = got == STAMPS
-        print(f"server: link {PDB_LINKS} of {PDB_LINKS}, clock running from {LAST_LINK} + {off} s UTC: "
-              f"image {got[0]:#x}, export {got[1]:#x}" + (" (retail's)" if ok else ", again"), flush=True)
-        if ok:
-            break
-    else:
+    print(f"server: link {PDB_LINKS} of {PDB_LINKS}, clock at {LAST_LINK} UTC until hl.exp is written, "
+          f"then {IMAGE_TIME} UTC", flush=True)
+    build_dsp.LINK_TIME = None
+    rc, text = faketime_watch.final_link(args, dspdir, log, "vc6", os.path.join(out, "hl.exp"), LAST_LINK, IMAGE_TIME)
+    if rc:
         log.close()
-        sys.exit("no offset gave retail's time stamps; try others with SHL_LINK_OFFSETS")
+        sys.exit(f"link {PDB_LINKS} failed:\n{text}")
+    got = stamps(os.path.join(out, "hl.dll"))
+    if got != STAMPS:
+        log.close()
+        sys.exit(f"link {PDB_LINKS}: image {got[0]:#x}, export {got[1]:#x}, not retail's {STAMPS[0]:#x}, {STAMPS[1]:#x}")
     os.remove(pdb + ".before-last")
     log.close()
 

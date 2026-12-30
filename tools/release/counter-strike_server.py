@@ -58,11 +58,13 @@ message says what its image showed):
   stand-in (relinks of the same objects, which only advance the age); the
   session's links follow, the last at retail's link time. Only LINK runs
   under libfaketime, which sets the COFF header's, the export directory's
-  and the debug directory's time stamps. A link time starting with "@" is a
-  libfaketime spec: "@T i0.001" is a clock that starts at T and advances
-  1 ms per read, for the links whose stamps are a second apart. 1.4 and 1.5
+  and the debug directory's time stamps. A link time starting with "@" is
+  the export stamp a second before the image's: the clock is frozen at it
+  until LINK writes the .exp, then at the image's time (faketime_watch.py).
+  1.4 and 1.5
   link without /debug: no PDB record, one link at the link time.
 """
+import datetime
 import hashlib
 import os
 import re
@@ -76,6 +78,7 @@ TOOLS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True  # no __pycache__ in the checkout
 sys.path.insert(0, TOOLS)
 import build_dsp  # noqa: E402
+import faketime_watch  # noqa: E402
 
 CONFIG = "mp - Win32 Release"
 COMPILER = "vc5-rtm-n"         # Visual C++ 5.0 as on the CD, on its own MSVCRT.DLL; VERSIONS[v]["compiler"] overrides
@@ -554,8 +557,14 @@ def main(argv):
                  "/map:" + lpre + "mp.map"] + largs[at:] + \
             ["/out:" + lpre + "mp.dll", "/implib:" + lpre + "mp.lib"] + \
             [".\\" + intdir + "\\" + os.path.splitext(n)[0] + ".obj" for n in names]
-        build_dsp.LINK_TIME = when
-        rc, text = build_dsp.run(largs, dlls, log, compiler)
+        if when.startswith("@"):  # the export stamp a second before the image's: watch the .exp
+            t = datetime.datetime.strptime(" ".join(when[1:].split()[:2]), "%Y-%m-%d %H:%M:%S")
+            rc, text = faketime_watch.final_link(largs, dlls, log, compiler, os.path.join(lout, "mp.exp"),
+                                                 t.strftime("%Y-%m-%d %H:%M:%S"),
+                                                 (t + datetime.timedelta(seconds=1)).strftime("%Y-%m-%d %H:%M:%S"))
+        else:
+            build_dsp.LINK_TIME = when
+            rc, text = build_dsp.run(largs, dlls, log, compiler)
         nlink[0] += 1
         if rc:
             print(f"link {nlink[0]} failed:\n{text[-2000:]}")

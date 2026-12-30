@@ -20,8 +20,9 @@ directory, so no path reaches the image. Per recipe:
   orders the imports differently); Visual C++ 6.0 as on the CD for Beta 5.0
   (leak) to 7.1; Service Pack 4 for 1.0 and 1.1; SP5 with the Processor Pack
   for 1.3 to 1.5. Every VC6 tool runs on its release's own MSVCRT.DLL.
-* the link time; "@T i0.001" is a clock that starts at T and steps 1 ms per
-  read, for the links whose two stamps are a second apart (Beta 3.0, 1.1).
+* the link time; "@T" is the export stamp a second before the image's
+  (Beta 3.0, 1.1), set with a clock frozen at T until the .exp appears,
+  then at T + 1 s (faketime_watch.py).
 * 1.0 and 1.1: after the full build, wpn_c4.cpp is compiled once more (with
   the .pch the build left) and the DLL linked again: retail's wpn_c4.obj has
   the form of a source that wrote its own precompiled header.
@@ -38,6 +39,7 @@ directory, so no path reaches the image. Per recipe:
   Processor Pack (build_dsp.py --compiler-file): retail's code of it is VC6
   code without the pack's scheduling.
 """
+import datetime
 import os
 import re
 import shutil
@@ -47,6 +49,7 @@ TOOLS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True  # no __pycache__ in the checkout
 sys.path.insert(0, TOOLS)
 import build_dsp  # noqa: E402
+import faketime_watch  # noqa: E402
 import packed_dll  # noqa: E402
 
 CONFIG = "cl_dll - Win32 Release"
@@ -103,7 +106,15 @@ def as_of_link(ver, src, copy):
     return copy
 
 
-def again(out, calls, files):
+def watched_link(args, cwd, log, tool, out, run=None):
+    """LINK with the export stamp a second before the image's (the "@" link time)."""
+    t = datetime.datetime.strptime(" ".join(build_dsp.LINK_TIME[1:].split()[:2]), "%Y-%m-%d %H:%M:%S")
+    return faketime_watch.final_link(args, cwd, log, tool, os.path.join(out, "client.exp"),
+                                     t.strftime("%Y-%m-%d %H:%M:%S"),
+                                     (t + datetime.timedelta(seconds=1)).strftime("%Y-%m-%d %H:%M:%S"), run=run)
+
+
+def again(out, calls, files, link_time):
     """Compile FILES once more with the command build_dsp.py used for them, against the .pch the full build
     left, then link again with the build's own link command. CALLS: build_dsp.run's calls, recorded."""
     log = open(os.path.join(out, "build.log"), "a")
@@ -114,7 +125,11 @@ def again(out, calls, files):
         rc, _ = build_dsp.run(args, cwd, log, tool)
         ok = ok and rc == 0
     args, cwd, tool = [c for c in calls if c[0][0] == "LINK"][-1]
-    rc, _ = build_dsp.run(args, cwd, log, tool)
+    if link_time.startswith("@"):
+        build_dsp.LINK_TIME = link_time
+        rc, _ = watched_link(args, cwd, log, tool, out)
+    else:
+        rc, _ = build_dsp.run(args, cwd, log, tool)
     log.close()
     print("compiled %s again (%s); link rc=%d" % (", ".join(files), "ok" if ok else "FAILED", rc), flush=True)
     return ok and rc == 0
@@ -141,6 +156,8 @@ def main(argv):
 
     def record(args, cwd, log, tool="vc6"):
         calls.append((list(args), cwd, tool))
+        if args and args[0] == "LINK" and build_dsp.LINK_TIME and build_dsp.LINK_TIME.startswith("@"):
+            return watched_link(args, cwd, log, tool, out, run=run)
         return run(args, cwd, log, tool)
     build_dsp.run = record
     sys.argv = [os.path.join(TOOLS, "build_dsp.py")] + args
@@ -152,7 +169,7 @@ def main(argv):
     dll = os.path.join(out, "client.dll")
     if rc or not os.path.exists(dll):
         return 2
-    if incr and not again(out, calls, incr):
+    if incr and not again(out, calls, incr, link_time):
         return 2
     if ver in PACKED:
         rnd, base = PACKED[ver]
