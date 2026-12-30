@@ -21,11 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Log in to ghcr.io
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -46,10 +46,10 @@ jobs:
           fi
       - name: Set up Buildx
         if: steps.check.outputs.wine == 'true' || steps.check.outputs.toolchains == 'true'
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: 'Build and push wine-11.0 (base: Wine only)'
         if: steps.check.outputs.wine == 'true'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: docker/wine-11.0/Dockerfile
@@ -59,7 +59,7 @@ jobs:
           cache-to: type=gha,mode=max
       - name: 'Build and push toolchains-v1 (overlay: MSVC compilers)'
         if: steps.check.outputs.toolchains == 'true' || steps.check.outputs.wine == 'true'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: docker/toolchains-v1/Dockerfile
@@ -117,18 +117,20 @@ jobs:
           - { name: cstrike-1.4, script: counter-strike.sh, ref: cstrike-1.4, arg: "cstrike-1.4", expect: known, known: "not identical, as known", tag: cstrike-1.4 }
           - { name: cstrike-1.5, script: counter-strike.sh, ref: cstrike-1.5, arg: "cstrike-1.5", expect: known, known: "not identical, as known", tag: cstrike-1.5 }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
       - name: Fetch all branches and tags
         run: |
           git config core.autocrlf false
-          git fetch --all --tags
+          git fetch --force --tags origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
       - name: Set up the toolchain
         uses: ./.github/actions/setup-toolchain
       - name: Check out ${{ matrix.ref }}
-        run: git worktree add --detach "${{ github.workspace }}/work/src/${{ matrix.name }}" "${{ matrix.ref }}"
+        run: |
+          REF=$(git rev-parse --verify --quiet "refs/remotes/origin/${{ matrix.ref }}" || git rev-parse --verify --quiet "refs/tags/${{ matrix.ref }}") || { git show-ref; exit 1; }
+          git worktree add --detach "${{ github.workspace }}/work/src/${{ matrix.name }}" "$REF"
       - name: Build ${{ matrix.name }}
         shell: bash
         env:
@@ -146,7 +148,7 @@ jobs:
           "${{ env.TOOLCHAINS_IMAGE }}" sh "$GITHUB_WORKSPACE/tools/ci/run-build.sh"
       - name: Upload build logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.name }}-logs
           path: ${{ github.workspace }}/work/build/${{ matrix.name }}.log
